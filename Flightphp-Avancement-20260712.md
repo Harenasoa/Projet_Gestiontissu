@@ -1,0 +1,213 @@
+# Suivi d'avancement du binôme
+
+> Fichier à remplir au fil du projet et à rendre au format Markdown.
+> Garder la structure telle quelle : remplacer uniquement les champs `…` et cocher les cases `[x]`.
+
+## Identité du binôme
+
+| Champ | Valeur |
+|---|---|
+| Membre 1 (nom, prénom) |kolyy-dv|
+| ETU 1 (numéro étudiant du membre 1) | ETU004127 |
+| Membre 2 (nom, prénom) |Harenasoa |
+| ETU 2 (numéro étudiant du membre 2) | ETU004192|
+| Contexte choisi (gargote, papeterie, autre) |Gestion de tissu |
+| Nom du projet |  |
+| Adresse du dépôt Git | https://github.com/Harenasoa/Projet_Gestiontissu.git |
+
+**Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
+
+---
+
+## Vue d'ensemble
+
+| # | Étape | Statut | Date de fin |
+|---|---|---|---|
+| 1 | Organisation du binôme | En cours | 07-12-26 |
+| 2 | Environnement installé | Terminé | 07-12-26 |
+| 3 | Premier « Hello » avec Flight |Terminé | 07-12-26|
+| 4 | Cahier des charges lu et note de recherche commencée |Termine  | 07-12-26 |
+| 5 | Modèle de données et base SQLite | Terminé| 07-12-26 |
+| 6 | Première entité de bout en bout (clients) | À faire | 07-12-26 |
+| 7 | Authentification et rôles | À faire | 07-12-26|
+| 8 | Maquettes et retours visuels | À faire | 07-12-26|
+| 9 | Jalon de fin de séance | À faire | 07-12-26 |
+
+---
+
+## Étape 1 : Organisation du binôme
+
+- [Terminé] Contexte et nom du projet choisis
+- [Terminé] Dépôt Git partagé créé, les deux membres y ont accès
+- [Terminé] `.gitignore` en place (au minimum `vendor/`)
+- [En cours] Règles de travail écrites (branches, messages de commit)
+
+**Répartition du travail pour cette étape :** 
+ Dépôt Git partagé créé, les deux membres y ont accès [4192]
+ `.gitignore` en place (au minimum `vendor/`) [4127]
+
+
+**Difficultés rencontrées :** 
+
+
+---
+
+## Étape 2 : Environnement
+
+- [Termine] PHP installé (version : …)
+- [Termine] Composer installé (version : …)
+- [Termine] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
+- [termine] Environnement identique ou comparable chez les deux membres
+
+**Difficultés rencontrées et solutions trouvées :** …
+
+---
+
+## Étape 3 : Premier « Hello » avec Flight
+
+- [Termine] FlightPHP installé
+- [Termine] Une première route répond dans le navigateur
+- [ ] Choix de départ : minimal / squelette (barrer la mention inutile)
+- [ ] Le rôle de chaque dossier ou fichier principal est compris
+
+**Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
+
+ Elle passe par l'index.php puis est rediriges vers route qui va appeler une fonction dans le controller pour finalement l'afficher dans une vue
+…
+
+---
+
+## Étape 4 : Cahier des charges et note de recherche
+
+- [Termine ] Cahier des charges lu par les deux membres
+- [ Termine] Rôles et droits de chaque rôle définis (tableau ci-dessous)
+- [En cours] Réponses aux pistes de recherche commencées
+
+**Droits par rôle :**
+
+| Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
+|---|---|---|---|---|
+|Consulter la connexion	|Oui	|Oui	|Oui	|Oui|
+Consulter les clients	|Non	|Oui	|Oui	|Oui
+Ajouter/modifier un client	|Non	|Oui	|Oui	|Oui
+Supprimer un client	|Non	|Non	|Oui	|Oui
+Consulter les tissus	|Non	|Oui	|Oui	|Oui
+Ajouter/modifier un tissu	|Non	|Non	|Oui	|Oui
+Supprimer un tissu	|Non	|Non	|Oui	|Oui
+Créer une commande	|Non	|Oui	|Oui	|Oui
+Consulter les commandes	|Non	|Oui	|Oui	|Oui
+Modifier le statut d'une commande	|Non	|Non	|Oui	|Oui
+Consulter le tableau de bord	|Non	|Non	|Oui	|Oui
+Gérer les comptes et les rôles	|Non	|Non	|Non	|Oui
+
+
+**Pistes de recherche traitées :**
+
+| Piste | Réponse en 3 à 5 lignes | Source consultée |
+|---|---|---|
+| Authentification | Un mot de passe ne doit pas etre enregistrer en texte directement dans la base, il faut le hasher  | |
+|Autorisation| Consiste a definir  les pages auquels un utilisateur a acces, l"authentification verifie l"identite d"un utilisateur avant de le donner l'acces a l' application | |
+
+---
+
+## Étape 5 : Modèle de données et base SQLite
+
+- [Termine] Attributs, types, clés et contraintes définis pour chaque entité
+- [A faire] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
+- [Termine] Fichier `schema.sql` écrit
+- [En cours] Fichier `seed.sql` avec des données de démonstration
+- [En cours] Base SQLite créée à partir des scripts
+- [En cours] Connexion PDO fonctionnelle
+
+**Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
+
+…
+
+**Difficultés rencontrées :** …
+
+---
+
+## Étape 6 : Première entité de bout en bout (clients)
+
+| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+|---|---|---|---|
+| Liste | [ ] | … | … |
+| Pagination | [ ] | … | … |
+| Détail | [ ] | … | … |
+| Page 404 pour un identifiant inexistant | [ ] | … | … |
+| Formulaire de création avec validation côté serveur | [ ] | … | … |
+| Modification | [ ] | … | … |
+| Suppression avec confirmation | [ ] | … | … |
+
+**Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
+
+…
+
+---
+
+## Étape 7 : Authentification et rôles
+
+| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+|---|---|---|---|
+| Inscription | [ ] | … | … |
+| Connexion avec mot de passe haché | [ ] | … | … |
+| Déconnexion | [ ] | … | … |
+| Protection des pages selon le rôle | [ ] | … | … |
+| Contrôle des droits sur chaque route | [ ] | … | … |
+
+**Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
+
+…
+
+---
+
+## Étape 8 : Maquettes et retours visuels
+
+- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
+- [ ] Messages de succès et d'erreur présents
+- [ ] État « liste vide » présent
+- [ ] Indicateur de chargement ou retour après une action
+
+**Décisions de design prises (couleurs, polices, composants) :** …
+
+---
+
+## Étape 9 : Jalon de fin de séance
+
+- [ ] Dépôt Git propre, avec un historique de commits lisible
+- [ ] `README` expliquant comment installer et lancer le projet
+- [ ] Base SQLite créée par script
+- [ ] Liste des clients affichée depuis la base
+
+**Adresse du dernier commit : …**
+
+---
+
+## Journal de séance
+
+Une ligne par séance de travail.
+
+| Date | Durée | Réalisé | Reste à faire | Blocages |
+|---|---|---|---|---|
+| … | … | … | … | … |
+
+---
+
+## Répartition globale du travail
+
+| Membre | Principales contributions |
+|---|---|
+| Membre 1 | … |
+| Membre 2 | … |
+
+---
+
+## Bilan du binôme
+
+**Points réussis :** …
+
+**Difficultés principales du projet :** …
+
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+
+**Points à reprendre avec l'enseignant :** …
