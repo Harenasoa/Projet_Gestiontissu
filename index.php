@@ -2,15 +2,19 @@
 
 require_once __DIR__ . '/vendor/autoload.php';
 
-// Connexion à la base de données
 $db = require __DIR__ . '/config/database.php';
+Flight::set('db', $db);
+Flight::set('flight.views.path', __DIR__ . '/app/views');
 
-// Route d'accueil
+require_once __DIR__ . '/app/helpers.php';
+require_once __DIR__ . '/app/repositories/ClientRepository.php';
+require_once __DIR__ . '/app/services/ClientValidator.php';
+require_once __DIR__ . '/app/controllers/ClientController.php';
+
 Flight::route('/', function () {
-    echo "Bienvenue dans GestionTissus";
+    echo "Bienvenue dans GestionTissus<br><a href='" . url('/clients') . "'>Voir les clients</a>";
 });
 
-// Route de test de connexion
 Flight::route('/test-db', function () use ($db) {
 
     $resultat = $db->query("SELECT sqlite_version()")->fetch();
@@ -19,15 +23,7 @@ Flight::route('/test-db', function () use ($db) {
     echo "<br>Version SQLite : " . $resultat['sqlite_version()'];
 });
 
+require_once __DIR__ . '/app/routes.php';
 
-Flight::route('/produits', function () use ($db) {
 
-    $requete = $db->query("SELECT * FROM Produit");
-
-    $produits = $requete->fetchAll();
-
-    Flight::json($produits);
-});
-
-// Démarrer FlightPHP
 Flight::start();
