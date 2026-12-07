@@ -12,6 +12,7 @@ class ComposerStaticInit4b3a253f57d31d773b6986822b8dc6cf
 
     public static $classMap = array (
         'AuthController' => __DIR__ . '/../..' . '/app/controllers/AuthController.php',
+        'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
         'UserRepository' => __DIR__ . '/../..' . '/app/repositories/UserRepository.php',
         'UserService' => __DIR__ . '/../..' . '/app/services/UserService.php',
         'Validator' => __DIR__ . '/../..' . '/app/services/Validator.php',
