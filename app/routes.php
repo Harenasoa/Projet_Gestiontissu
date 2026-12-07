@@ -12,4 +12,5 @@ Flight::route('GET /clients',                          ['ClientController', 'ind
 Flight::route('GET /clients/nouveau',                  ['ClientController', 'create']);
 Flight::route('POST /clients',                         ['ClientController', 'store']);
 Flight::route('GET /clients/@id:[0-9]+',               ['ClientController', 'show']);
-
+Flight::route('GET /clients/@id:[0-9]+/modifier',      ['ClientController', 'edit']);
+Flight::route('POST /clients/@id:[0-9]+/modifier',     ['ClientController', 'update']);

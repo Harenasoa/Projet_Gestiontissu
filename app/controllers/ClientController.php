@@ -84,4 +84,38 @@ class ClientController {
         Flight::redirect('/clients/' . $id . '?msg=cree');
     }
 
+    public static function edit($id) {
+        $client = self::repo()->trouver($id);
+        if (!$client) { self::page404(); return; }
+
+        self::afficher('clients/form', 'Modifier le client', [
+            'titre'   => 'Modifier le client',
+            'action'  => url('/clients/' . $id . '/modifier'),
+            'valeurs' => $client,
+            'erreurs' => [],
+            'retour'  => url('/clients/' . $id),
+        ]);
+    }
+
+    public static function update($id) {
+        $repo = self::repo();
+        if (!$repo->trouver($id)) { self::page404(); return; }
+
+        $res = ClientValidator::valider((array)Flight::request()->data->getData());
+
+        if (!$res['ok']) {
+            self::afficher('clients/form', 'Modifier le client', [
+                'titre'   => 'Modifier le client',
+                'action'  => url('/clients/' . $id . '/modifier'),
+                'valeurs' => $res['valeurs'],
+                'erreurs' => $res['erreurs'],
+                'retour'  => url('/clients/' . $id),
+            ]);
+            return;
+        }
+
+        $repo->modifier($id, $res['valeurs']);
+        Flight::redirect('/clients/' . $id . '?msg=modifie');
+    }
+
 }

@@ -33,4 +33,11 @@ class ClientRepository {
         return (int)$this->db->lastInsertId();
     }
 
+    public function modifier($id, $v) {
+        $st = $this->db->prepare(
+            "UPDATE Client SET nom = ?, prenom = ?, telephone = ?, email = ?, adresse = ? WHERE id_client = ?"
+        );
+        $st->execute([$v['nom'], $v['prenom'], $v['telephone'], $v['email'], $v['adresse'], $id]);
+    }
+
 }
