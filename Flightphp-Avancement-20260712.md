@@ -131,9 +131,9 @@ Gérer les comptes et les rôles	|Non	|Non	|Non	|Oui
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ ] | … | … |
-| Pagination | [ ] | … | … |
-| Détail | [ ] | … | … |
+| Liste | [Termine] | 07-12-26 | 4127 |
+| Pagination | [Termine] | 07-12-26 | 4127 |
+| Détail | [En cours] | 07-12-26 | 4127 |
 | Page 404 pour un identifiant inexistant | [ ] | … | … |
 | Formulaire de création avec validation côté serveur | [ ] | … | … |
 | Modification | [ ] | … | … |
