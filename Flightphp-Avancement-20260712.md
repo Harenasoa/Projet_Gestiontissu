@@ -135,12 +135,12 @@ Gérer les comptes et les rôles	|Non	|Non	|Non	|Oui
 | Pagination | [Termine] | 07-12-26 | 4127 |
 | Détail | [Termine] | 07-12-26 | 4127 |
 | Page 404 pour un identifiant inexistant | [Termine] | 07-12-26 | 4127 |
-| Formulaire de création avec validation côté serveur | [En cours] | 07-12-26 | 4127 |
+| Formulaire de création avec validation côté serveur | [Termine] | 07-12-26 | 4127 |
 | Modification | [ ] | … | … |
 | Suppression avec confirmation | [ ] | … | … |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
-
+J'ai fait toutes les fonctions qui ont un rapport avec la base (requettes sql) dans ClientRepository et ClientController ne sert plus qu'a afficher les views et appeler ces fonctions par rapport aux routes, pour la gestion des erreurs, les verifications et creations des messages d'erreur se font dans service ClientValidation dans une seule fonction valider que l'on va ensuite appeler dans la fonction store du controller 
 …
 
 ---

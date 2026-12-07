@@ -7,6 +7,13 @@ class ClientController {
         return new ClientRepository(Flight::get('db'));
     }
 
+    private static $messages = [
+        'cree'      => ['success', 'Client créé avec succès.'],
+        'modifie'   => ['success', 'Client modifié avec succès.'],
+        'supprime'  => ['success', 'Client supprimé.'],
+        'commandes' => ['danger',  'Impossible de supprimer : ce client a des commandes.'],
+    ];
+
     private static function afficher($vue, $titre, $donnees = []) {
         Flight::render($vue, $donnees, 'contenu');
         Flight::render('layout', ['titre' => $titre]);
@@ -47,6 +54,34 @@ class ClientController {
     public static function page404() {
         Flight::response()->status(404); 
         self::afficher('404', 'Page introuvable');
+    }
+
+ public static function create() {
+        self::afficher('clients/form', 'Nouveau client', [
+            'titre'   => 'Nouveau client',
+            'action'  => url('/clients'),
+            'valeurs' => ['nom' => '', 'prenom' => '', 'telephone' => '', 'email' => '', 'adresse' => ''],
+            'erreurs' => [],
+            'retour'  => url('/clients'),
+        ]);
+    }
+
+    public static function store() {
+        $res = ClientValidator::valider((array)Flight::request()->data->getData());
+
+        if (!$res['ok']) {
+            self::afficher('clients/form', 'Nouveau client', [
+                'titre'   => 'Nouveau client',
+                'action'  => url('/clients'),
+                'valeurs' => $res['valeurs'],
+                'erreurs' => $res['erreurs'],
+                'retour'  => url('/clients'),
+            ]);
+            return;
+        }
+
+        $id = self::repo()->creer($res['valeurs']);
+        Flight::redirect('/clients/' . $id . '?msg=cree');
     }
 
 }

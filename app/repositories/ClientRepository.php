@@ -25,4 +25,12 @@ class ClientRepository {
         return $st->fetch();
     }
 
+    public function creer($v) {
+        $st = $this->db->prepare(
+            "INSERT INTO Client (nom, prenom, telephone, email, adresse) VALUES (?, ?, ?, ?, ?)"
+        );
+        $st->execute([$v['nom'], $v['prenom'], $v['telephone'], $v['email'], $v['adresse']]);
+        return (int)$this->db->lastInsertId();
+    }
+
 }
