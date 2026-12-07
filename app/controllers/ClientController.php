@@ -13,7 +13,6 @@ class ClientController {
     }
 
 
-
     public static function index() {
         $repo  = self::repo();
         $total = $repo->compter();
@@ -43,6 +42,11 @@ class ClientController {
             'client'  => $client,
             'message' => self::$messages[$cle] ?? null,
         ]);
+    }
+
+    public static function page404() {
+        Flight::response()->status(404); 
+        self::afficher('404', 'Page introuvable');
     }
 
 }
