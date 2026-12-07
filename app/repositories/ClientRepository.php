@@ -40,4 +40,15 @@ class ClientRepository {
         $st->execute([$v['nom'], $v['prenom'], $v['telephone'], $v['email'], $v['adresse'], $id]);
     }
 
+        public function supprimer($id) {
+        $st = $this->db->prepare("DELETE FROM Client WHERE id_client = ?");
+        $st->execute([$id]);
+    }
+
+        public function compterCommandes($id) {
+        $st = $this->db->prepare("SELECT COUNT(*) FROM Commande WHERE id_customer = ?");
+        $st->execute([$id]);
+        return (int)$st->fetchColumn();
+    }
+
 }

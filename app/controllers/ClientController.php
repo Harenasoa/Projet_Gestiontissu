@@ -118,4 +118,17 @@ class ClientController {
         Flight::redirect('/clients/' . $id . '?msg=modifie');
     }
 
+        public static function delete($id) {
+        $repo = self::repo();
+        if (!$repo->trouver($id)) { self::page404(); return; }
+
+        if ($repo->compterCommandes($id) > 0) {
+            Flight::redirect('/clients/' . $id . '?msg=commandes');
+            return;
+        }
+
+        $repo->supprimer($id);
+        Flight::redirect('/clients?msg=supprime');
+    }
+
 }

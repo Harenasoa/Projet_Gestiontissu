@@ -28,7 +28,7 @@
 | 3 | Premier « Hello » avec Flight |Terminé | 07-12-26|
 | 4 | Cahier des charges lu et note de recherche commencée |Termine  | 07-12-26 |
 | 5 | Modèle de données et base SQLite | Terminé| 07-12-26 |
-| 6 | Première entité de bout en bout (clients) | À faire | 07-12-26 |
+| 6 | Première entité de bout en bout (clients) | Terminé | 07-12-26 |
 | 7 | Authentification et rôles | À faire | 07-12-26|
 | 8 | Maquettes et retours visuels | À faire | 07-12-26|
 | 9 | Jalon de fin de séance | À faire | 07-12-26 |
@@ -68,7 +68,7 @@
 - [Termine] FlightPHP installé
 - [Termine] Une première route répond dans le navigateur
 - [ ] Choix de départ : minimal / squelette (barrer la mention inutile)
-- [ ] Le rôle de chaque dossier ou fichier principal est compris
+- [En cours] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 
@@ -115,9 +115,9 @@ Gérer les comptes et les rôles	|Non	|Non	|Non	|Oui
 - [Termine] Attributs, types, clés et contraintes définis pour chaque entité
 - [A faire] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
 - [Termine] Fichier `schema.sql` écrit
-- [En cours] Fichier `seed.sql` avec des données de démonstration
-- [En cours] Base SQLite créée à partir des scripts
-- [En cours] Connexion PDO fonctionnelle
+- [Terminé] Fichier `seed.sql` avec des données de démonstration
+- [Terminé] Base SQLite créée à partir des scripts
+- [Terminé] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
@@ -137,7 +137,7 @@ Gérer les comptes et les rôles	|Non	|Non	|Non	|Oui
 | Page 404 pour un identifiant inexistant | [Termine] | 07-12-26 | 4127 |
 | Formulaire de création avec validation côté serveur | [Termine] | 07-12-26 | 4127 |
 | Modification | [Terminer] | 07-12-26 | 4127 |
-| Suppression avec confirmation | [En cours] | 07-12-26 | 4127 |
+| Suppression avec confirmation | [Terminer] | 07-12-26 | 4127 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 J'ai fait toutes les fonctions qui ont un rapport avec la base (requettes sql) dans ClientRepository et ClientController ne sert plus qu'a afficher les views et appeler ces fonctions par rapport aux routes, pour la gestion des erreurs, les verifications et creations des messages d'erreur se font dans service ClientValidation dans une seule fonction valider que l'on va ensuite appeler dans la fonction store du controller 
