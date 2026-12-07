@@ -134,8 +134,8 @@ Gérer les comptes et les rôles	|Non	|Non	|Non	|Oui
 | Liste | [Termine] | 07-12-26 | 4127 |
 | Pagination | [Termine] | 07-12-26 | 4127 |
 | Détail | [Termine] | 07-12-26 | 4127 |
-| Page 404 pour un identifiant inexistant | [En cours] | 07-12-26 | 4127 |
-| Formulaire de création avec validation côté serveur | [ ] | … | … |
+| Page 404 pour un identifiant inexistant | [Termine] | 07-12-26 | 4127 |
+| Formulaire de création avec validation côté serveur | [En cours] | 07-12-26 | 4127 |
 | Modification | [ ] | … | … |
 | Suppression avec confirmation | [ ] | … | … |
 
