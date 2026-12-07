@@ -19,4 +19,10 @@ class ClientRepository {
         return $st->fetchAll();
     }
 
+    public function trouver($id) {
+        $st = $this->db->prepare("SELECT * FROM Client WHERE id_client = ?");
+        $st->execute([$id]);
+        return $st->fetch();
+    }
+
 }

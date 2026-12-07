@@ -34,4 +34,15 @@ class ClientController {
         ]);
     }
 
+ public static function show($id) {
+        $client = self::repo()->trouver($id);
+        if (!$client) { self::page404(); return; }
+
+        $cle = (string)Flight::request()->query->msg;
+        self::afficher('clients/show', 'Détail du client', [
+            'client'  => $client,
+            'message' => self::$messages[$cle] ?? null,
+        ]);
+    }
+
 }
