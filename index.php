@@ -19,5 +19,15 @@ Flight::route('/test-db', function () use ($db) {
     echo "<br>Version SQLite : " . $resultat['sqlite_version()'];
 });
 
+
+Flight::route('/produits', function () use ($db) {
+
+    $requete = $db->query("SELECT * FROM Produit");
+
+    $produits = $requete->fetchAll();
+
+    Flight::json($produits);
+});
+
 // Démarrer FlightPHP
 Flight::start();
