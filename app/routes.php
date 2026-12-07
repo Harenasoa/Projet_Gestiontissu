@@ -11,7 +11,4 @@ Flight::route('POST /api/validate/register', ['AuthController', 'validateRegiste
 Flight::route('GET /clients',                          ['ClientController', 'index']);
 Flight::route('GET /clients/nouveau',                  ['ClientController', 'create']);
 Flight::route('POST /clients',                         ['ClientController', 'store']);
-Flight::route('GET /clients/@id:[0-9]+',               ['ClientController', 'show']);
-Flight::route('GET /clients/@id:[0-9]+/modifier',      ['ClientController', 'edit']);
-Flight::route('POST /clients/@id:[0-9]+/modifier',     ['ClientController', 'update']);
-Flight::route('POST /clients/@id:[0-9]+/supprimer',    ['ClientController', 'delete']);
+
