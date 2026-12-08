@@ -19,3 +19,22 @@ if (!function_exists('url')) {
         return $base . $chemin;
     }
 }
+
+
+function afficher($vue, $titre, $donnees = [], $ariane = []) {
+    Flight::render($vue, $donnees, 'contenu');
+    Flight::render('layout', ['titre' => $titre, 'ariane' => $ariane]);
+}
+
+function memoriser_liste($cle) {
+    $_SESSION['listes'][$cle] = Flight::request()->url;
+}
+
+function th_tri($chemin, array $f, $colonne, $libelle, $classe = '') {
+    $actif = $f['tri'] === $colonne;
+    $dir = ($actif && $f['dir'] === 'asc') ? 'desc' : 'asc';
+    $fleche = $actif ? ($f['dir'] === 'asc' ? ' ▲' : ' ▼') : '';
+    $aria = $actif ? ' aria-sort="' . ($f['dir'] === 'asc' ? 'ascending' : 'descending') . '"' : '';
+    return '<th' . ($classe ? ' class="' . $classe . '"' : '') . $aria . '><a class="th-sort" href="' . e(lien_liste($chemin, $f, ['tri' => $colonne, 'dir' => $dir, 'page' => 1])) . '">'
+         . e($libelle) . $fleche . '</a></th>';
+}

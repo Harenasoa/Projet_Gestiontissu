@@ -5,7 +5,13 @@ class ClientRepository {
     public function __construct(PDO $db) {
         $this->db = $db;
     }
-    const TRIS = ['id_client', 'nom', 'prenom', 'telephone', 'email'];
+    const TRIS = [
+        'id_client'      => 'c.id_client',
+        'nom'            => 'c.nom',
+        'telephone'      => 'c.telephone',
+        'nb_commandes'   => 'nb_commandes',
+        'derniere'       => 'derniere_commande',
+    ];
 
 
         private function filtre($f) {
@@ -17,26 +23,37 @@ class ClientRepository {
         ];
     }
 
-    public function compter() {
-        return (int)$this->db->query("SELECT COUNT(*) FROM Client")->fetchColumn();
+    public function compter($f = ['q' => '']) {
+        [$where, $args] = $this->filtre($f);
+        $st = $this->db->prepare("SELECT COUNT(*) FROM Client c $where");
+        $st->execute($args);
+        return (int)$st->fetchColumn();
     }
 
- public function listerPage($page, $parPage, $f) {
+    public function listerPage($page, $parPage, $f = ['q' => '', 'tri' => 'id_client', 'dir' => 'desc']) {
         [$where, $args] = $this->filtre($f);
-        $col = in_array($f['tri'], self::TRIS, true) ? $f['tri'] : 'id_client';
-        $dir = $f['dir'] === 'asc' ? 'ASC' : 'DESC';
+        $col = self::TRIS[$f['tri'] ?? ''] ?? 'c.id_client';
+        $dir = ($f['dir'] ?? '') === 'asc' ? 'ASC' : 'DESC';
         $debut = ($page - 1) * $parPage;
 
         $st = $this->db->prepare(
-            "SELECT * FROM Client $where ORDER BY $col $dir, id_client DESC LIMIT ? OFFSET ?"
+            "SELECT c.*,
+                    (SELECT COUNT(*) FROM Commande k WHERE k.id_customer = c.id_client AND k.deleted_at IS NULL) AS nb_commandes,
+                    (SELECT MAX(k.date_commande) FROM Commande k WHERE k.id_customer = c.id_client AND k.deleted_at IS NULL) AS derniere_commande
+             FROM Client c
+             $where
+             ORDER BY $col $dir, c.id_client DESC
+             LIMIT ? OFFSET ?"
         );
         $i = 1;
         foreach ($args as $a) $st->bindValue($i++, $a);
-        $st->bindValue($i++, $parPage, PDO::PARAM_INT);
-        $st->bindValue($i,   $debut,   PDO::PARAM_INT);
+        $st->bindValue($i++, (int)$parPage, PDO::PARAM_INT);
+        $st->bindValue($i, (int)$debut, PDO::PARAM_INT);
         $st->execute();
         return $st->fetchAll();
     }
+
+    
     public function trouver($id) {
         $st = $this->db->prepare("SELECT * FROM Client WHERE id_client = ?");
         $st->execute([$id]);
