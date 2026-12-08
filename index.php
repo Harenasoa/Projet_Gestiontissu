@@ -13,6 +13,7 @@ require_once __DIR__ . '/app/services/ClientValidator.php';
 require_once __DIR__ . '/app/controllers/ClientController.php';
 require_once 'app/repositories/ProduitRepository.php';
 require_once 'app/controllers/ProduitController.php';
+require_once 'app/services/ProduitValidator.php';
 
 Flight::set('db', $db);
 Flight::map('db', function () use ($db) {
