@@ -1,42 +1,49 @@
 <?php
-class ProduitController { 
-    private static function afficher($vue, $titre, $donnees = []) {
-        Flight::render($vue, $donnees, 'contenu');
-        Flight::render('layout', ['titre' => $titre]);
+class ProduitController {
+
+    const PAR_PAGE = 12;
+
+    const ORDRES = [
+        'recent'     => ['id_produit', 'desc', 'Plus récents'],
+        'nom'        => ['nom', 'asc', 'Nom (A → Z)'],
+        'prix_asc'   => ['prix_unitaire', 'asc', 'Prix croissant'],
+        'prix_desc'  => ['prix_unitaire', 'desc', 'Prix décroissant'],
+        'stock_asc'  => ['quantite_stock', 'asc', 'Stock le plus bas'],
+        'categorie'  => ['categorie', 'asc', 'Catégorie'],
+    ];
+
+    public static function page404() {
+        page_erreur(404);
     }
-
-
-        public static function page404() {
-        Flight::response()->status(404); 
-        self::afficher('404', 'Page introuvable');
-    }
-
 
     public static function index() {
         Garde::exigerConnexion();
+        memoriser_liste('produits');
 
-        $parPage = 5;
         $q = Flight::request()->query;
+        $ordre = isset(self::ORDRES[(string)$q->ordre]) ? (string)$q->ordre : 'recent';
 
         $f = [
-            'q'   => trim((string)$q->q),
-            'cat' => (int)$q->cat,
-            'tri' => isset(ProduitRepository::TRIS[(string)$q->tri]) ? (string)$q->tri : 'id_produit',
-            'dir' => (string)$q->dir === 'asc' ? 'asc' : 'desc',
+            'q'         => trim((string)$q->q),
+            'cat'       => (int)$q->cat,
+            'stock_bas' => (int)$q->stock_bas === 1 ? 1 : 0,
+            'ordre'     => $ordre,
+            'tri'       => self::ORDRES[$ordre][0],
+            'dir'       => self::ORDRES[$ordre][1],
         ];
 
-        $page = max(1, (int)$q->page);
         $total = ProduitRepository::compter($f);
-        $totalPages = max(1, (int)ceil($total / $parPage));
-        if ($page > $totalPages) $page = $totalPages;
+        $totalPages = max(1, (int)ceil($total / self::PAR_PAGE));
+        $page = min(max(1, (int)$q->page), $totalPages);
 
-        self::afficher('produits/index', 'Produits', [
-            'produits'   => ProduitRepository::tous($parPage, ($page - 1) * $parPage, $f),
+        afficher('produits/index', 'Tissus', [
+            'produits'   => ProduitRepository::tous(self::PAR_PAGE, ($page - 1) * self::PAR_PAGE, $f),
             'page'       => $page,
             'totalPages' => $totalPages,
             'total'      => $total,
             'f'          => $f,
             'categories' => ProduitRepository::categories(),
+            'ordres'     => self::ORDRES,
         ]);
     }
 
@@ -47,85 +54,76 @@ class ProduitController {
             self::page404();
             return;
         }
-        self::afficher('produits/show', 'Détail du produit', [
-            'produit' => $p
-        ]);
+        afficher('produits/show', $p['nom'], [
+            'produit' => $p,
+            'ventes'  => est_gestionnaire() ? ProduitRepository::ventes($id) : [],
+            'retour'  => url_liste('produits', '/produits'),
+        ], ['Tissus' => url_liste('produits', '/produits'), $p['nom'] => null]);
     }
 
-
-        private static function formulaire($titre, $action, $valeurs, $erreurs, $retour) {
-        self::afficher('produits/form', $titre, [
+    private static function formulaire($titre, $action, $valeurs, $erreurs, $retour) {
+        $ariane = ['Tissus' => url_liste('produits', '/produits')];
+        if (!empty($valeurs['id_produit'])) {
+            $ariane[$valeurs['nom']] = url('/produits/' . $valeurs['id_produit']);
+        }
+        $ariane[$titre] = null;
+        afficher('produits/form', $titre, [
             'titre'      => $titre,
             'action'     => $action,
             'valeurs'    => $valeurs,
             'erreurs'    => $erreurs,
             'retour'     => $retour,
             'categories' => ProduitRepository::categories(),
-        ]);
+            'couleurs'   => ProduitRepository::couleurs(),
+            'matieres'   => ProduitRepository::matieres(),
+        ], $ariane);
     }
 
-
-        public static function create() {
-        Garde::exigerRole(1);
+    public static function create() {
+        Garde::exigerRole([ROLE_ADMIN, ROLE_GESTIONNAIRE]);
 
         self::formulaire(
-            'Nouveau produit',
+            'Nouveau tissu',
             url('/produits'),
             [
-                'nom' => '',
-                'prix_unitaire' => '',
-                'quantite_stock' => 0,
-                'id_category' => ''
+                'nom' => '', 'description' => '', 'prix_unitaire' => '', 'quantite_stock' => 0,
+                'seuil_alerte' => 10, 'id_category' => '', 'id_couleur' => '', 'id_matiere' => ''
             ],
             [],
-            url('/produits')
+            url_liste('produits', '/produits')
         );
     }
 
-
-        public static function store() {
-        Garde::exigerRole(1);
+    public static function store() {
+        Garde::exigerRole([ROLE_ADMIN, ROLE_GESTIONNAIRE]);
 
         [$v, $e] = ProduitValidator::valider();
 
         if ($e) {
-            self::formulaire(
-                'Nouveau produit',
-                url('/produits'),
-                $v,
-                $e,
-                url('/produits')
-            );
+            flash('danger', 'Tissu non enregistré : corrigez les champs signalés.');
+            self::formulaire('Nouveau tissu', url('/produits'), $v, $e, url_liste('produits', '/produits'));
             return;
         }
 
         $id = ProduitRepository::ajouter($v);
-
+        flash('success', 'Tissu « ' . $v['nom'] . ' » ajouté.');
         Flight::redirect('/produits/' . $id);
     }
 
-
-        public static function edit($id) {
-        Garde::exigerRole(1);
+    public static function edit($id) {
+        Garde::exigerRole([ROLE_ADMIN, ROLE_GESTIONNAIRE]);
 
         $p = ProduitRepository::trouver($id);
-
         if (!$p) {
             self::page404();
             return;
         }
 
-        self::formulaire(
-            'Modifier le produit',
-            url('/produits/' . $id . '/modifier'),
-            $p,
-            [],
-            url('/produits/' . $id)
-        );
+        self::formulaire('Modifier le tissu', url('/produits/' . $id . '/modifier'), $p, [], url('/produits/' . $id));
     }
 
-      public static function update($id) {
-        Garde::exigerRole(1);
+    public static function update($id) {
+        Garde::exigerRole([ROLE_ADMIN, ROLE_GESTIONNAIRE]);
 
         if (!ProduitRepository::trouver($id)) {
             self::page404();
@@ -135,34 +133,34 @@ class ProduitController {
         [$v, $e] = ProduitValidator::valider();
 
         if ($e) {
-            self::formulaire(
-                'Modifier le produit',
-                url('/produits/' . $id . '/modifier'),
-                $v,
-                $e,
-                url('/produits/' . $id)
-            );
+            flash('danger', 'Modifications non enregistrées : corrigez les champs signalés.');
+            self::formulaire('Modifier le tissu', url('/produits/' . $id . '/modifier'), $v + ['id_produit' => $id], $e, url('/produits/' . $id));
             return;
         }
 
         ProduitRepository::modifier($id, $v);
-
+        flash('success', 'Tissu modifié. Le nouveau prix s\'appliquera aux prochaines commandes uniquement.');
         Flight::redirect('/produits/' . $id);
     }
 
-
     public static function delete($id) {
-    Garde::exigerRole(1);
+        Garde::exigerRole([ROLE_ADMIN, ROLE_GESTIONNAIRE]);
 
-    $p = ProduitRepository::trouver($id);
+        $p = ProduitRepository::trouver($id);
+        if (!$p) {
+            self::page404();
+            return;
+        }
 
-    if (!$p) {
-        self::page404();
-        return;
+        $enCours = ProduitRepository::compterCommandesEnCours($id);
+        if ($enCours > 0) {
+            flash('danger', "« {$p['nom']} » n'a pas été supprimé : il est utilisé dans $enCours commande(s) en cours. Terminez ces commandes d'abord.");
+            rediriger_liste('produits', '/produits');
+            return;
+        }
+
+        ProduitRepository::supprimer($id);
+        flash('success', "Tissu « {$p['nom']} » placé dans la corbeille.");
+        rediriger_liste('produits', '/produits');
     }
-
-    ProduitRepository::supprimer($id);
-    Flight::redirect('/produits');
-}
-
 }
