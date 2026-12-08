@@ -13,14 +13,28 @@ class ProduitRepository {
     }
 
 
-        public static function tous() {
-        return self::db()->query(
-            "SELECT p.*, c.nom AS categorie
-             FROM Produit p
-             JOIN Categorie c ON c.id_categorie = p.id_category
-             ORDER BY p.id_produit DESC"
-        )->fetchAll();
-    }
+public static function tous($limite, $debut) {
+    $st = self::db()->prepare(
+        "SELECT p.*, c.nom AS categorie
+         FROM Produit p
+         JOIN Categorie c ON c.id_categorie = p.id_category
+         ORDER BY p.id_produit DESC
+         LIMIT ? OFFSET ?"
+    );
+
+    $st->bindValue(1, (int)$limite, PDO::PARAM_INT);
+    $st->bindValue(2, (int)$debut, PDO::PARAM_INT);
+
+    $st->execute();
+
+    return $st->fetchAll();
+}
+
+public static function compter() {
+    return self::db()->query(
+        "SELECT COUNT(*) FROM Produit"
+    )->fetchColumn();
+}
 
 
      public static function trouver($id) {

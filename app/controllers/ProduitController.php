@@ -12,15 +12,35 @@ class ProduitController {
     }
 
 
-    public static function index() {
-        Garde::exigerConnexion();
+public static function index() {
+    Garde::exigerConnexion();
 
-        $produits = ProduitRepository::tous();
+    $parPage = 5;
 
-        self::afficher('produits/index', 'Produits', [
-            'produits' => $produits
-        ]);
+    $page = (int)(Flight::request()->query->page ?? 1);
+
+    if ($page < 1) {
+        $page = 1;
     }
+
+    $total = ProduitRepository::compter();
+    $totalPages = max(1, ceil($total / $parPage));
+
+    if ($page > $totalPages) {
+        $page = $totalPages;
+    }
+
+    $debut = ($page - 1) * $parPage;
+
+    $produits = ProduitRepository::tous($parPage, $debut);
+
+    self::afficher('produits/index', 'Produits', [
+        'produits' => $produits,
+        'page' => $page,
+        'totalPages' => $totalPages,
+        'total' => $total
+    ]);
+}
 
     public static function show($id) {
         Garde::exigerConnexion();
