@@ -40,3 +40,13 @@ Flight::route('GET /produits/@id:[0-9]+/modifier',   ['ProduitController', 'edit
 Flight::route('POST /produits/@id:[0-9]+/modifier',  ['ProduitController', 'update']);
 Flight::route('POST /produits/@id:[0-9]+/supprimer', ['ProduitController', 'delete']);
 
+// ---------- Commandes ----------
+Flight::route('GET /commandes',                                       ['CommandeController', 'index']);
+Flight::route('GET /commandes/nouvelle',                              ['CommandeController', 'create']);
+Flight::route('POST /commandes',                                      ['CommandeController', 'store']);
+Flight::route('GET /commandes/@id:[0-9]+',                            ['CommandeController', 'show']);
+Flight::route('POST /commandes/@id:[0-9]+/lignes',                    ['CommandeController', 'ajouterLigne']);
+Flight::route('POST /commandes/@id:[0-9]+/lignes/@ligne:[0-9]+',      ['CommandeController', 'modifierLigne']);
+Flight::route('POST /commandes/@id:[0-9]+/lignes/@ligne:[0-9]+/supprimer', ['CommandeController', 'supprimerLigne']);
+Flight::route('POST /commandes/@id:[0-9]+/statut',                    ['CommandeController', 'changerStatut']);
+Flight::route('POST /commandes/@id:[0-9]+/supprimer',                 ['CommandeController', 'delete']);
