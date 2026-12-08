@@ -94,4 +94,12 @@ public static function compter() {
         ]);
     }
 
+    public static function supprimer($id) {
+    $st = self::db()->prepare(
+        "DELETE FROM Produit WHERE id_produit = ?"
+    );
+
+    $st->execute([$id]);
+}
+
 }

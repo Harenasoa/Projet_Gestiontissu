@@ -155,4 +155,19 @@ public static function index() {
         Flight::redirect('/produits/' . $id);
     }
 
+
+    public static function delete($id) {
+    Garde::exigerRole(1);
+
+    $p = ProduitRepository::trouver($id);
+
+    if (!$p) {
+        self::page404();
+        return;
+    }
+
+    ProduitRepository::supprimer($id);
+    Flight::redirect('/produits');
+}
+
 }
