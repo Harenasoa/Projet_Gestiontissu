@@ -19,9 +19,11 @@
     <a href="<?= url('/clients/' . $client['id_client'] . '/modifier') ?>" class="btn btn-primary">Modifier</a>
 
 
-    <form method="post" action="<?= url('/clients/' . $client['id_client'] . '/supprimer') ?>"
-          onsubmit="return confirm('Voulez-vous vraiment supprimer ce client ?');">
-      <button type="submit" class="btn btn-danger">Supprimer</button>
-    </form>
+    <?php if ((int)($_SESSION['user']['id_role'] ?? 0) === 1): ?>
+      <form method="post" action="<?= url('/clients/' . $client['id_client'] . '/supprimer') ?>"
+            onsubmit="return confirm('Voulez-vous vraiment supprimer ce client ?');">
+        <button type="submit" class="btn btn-danger">Supprimer</button>
+      </form>
+    <?php endif; ?>
   </div>
 </div>
