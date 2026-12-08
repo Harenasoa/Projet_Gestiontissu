@@ -21,6 +21,12 @@ VALUES
  '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 2);
 
 
+INSERT INTO Utilisateur
+(nom, prenom, email, mot_de_passe, id_role)
+VALUES
+('Valisoa', 'Harena', 'harena@gestiontissus.mg',
+ '123456', 1);
+
 -- =========================
 -- 3. CLIENTS
 -- =========================
