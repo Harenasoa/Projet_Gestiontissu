@@ -22,9 +22,6 @@ $filtre = $f['q'] !== '';
   <a href="<?= url('/clients/nouveau') ?>" class="btn btn-primary">+ Nouveau client</a>
 </div>
 
-<!-- <?php if ($message): ?>
-  <div class="alert alert-<?= $message[0] ?>"><?= e($message[1]) ?></div>
-<?php endif; ?> -->
 
 <!-- Recherche : formulaire GET, valeurs gardées dans l'adresse -->
 <form method="get" action="<?= url('/clients') ?>" class="row g-2 mb-3">

@@ -14,13 +14,15 @@ class ClientRepository {
     ];
 
 
-        private function filtre($f) {
-        if ($f['q'] === '') return ['', []];
-        $l = '%' . $f['q'] . '%';
-        return [
-            "WHERE nom LIKE ? OR prenom LIKE ? OR telephone LIKE ? OR email LIKE ?",
-            [$l, $l, $l, $l]
-        ];
+    private function filtre($f) {
+        $where = ['c.deleted_at IS NULL'];
+        $args = [];
+        if (($f['q'] ?? '') !== '') {
+            $where[] = "(c.nom LIKE ? OR c.prenom LIKE ? OR c.telephone LIKE ? OR c.email LIKE ?)";
+            $motif = '%' . $f['q'] . '%';
+            array_push($args, $motif, $motif, $motif, $motif);
+        }
+        return ['WHERE ' . implode(' AND ', $where), $args];
     }
 
     public function compter($f = ['q' => '']) {
@@ -53,12 +55,17 @@ class ClientRepository {
         return $st->fetchAll();
     }
 
-    
+        public function tousActifs() {
+        return $this->db->query("SELECT id_client, nom, prenom, telephone FROM Client WHERE deleted_at IS NULL ORDER BY nom, prenom")->fetchAll();
+    }
+
     public function trouver($id) {
         $st = $this->db->prepare("SELECT * FROM Client WHERE id_client = ?");
         $st->execute([$id]);
         return $st->fetch();
     }
+
+
 
     public function creer($v) {
         $st = $this->db->prepare(
@@ -80,10 +87,6 @@ class ClientRepository {
         $st->execute([$id]);
     }
 
-        public function compterCommandes($id) {
-        $st = $this->db->prepare("SELECT COUNT(*) FROM Commande WHERE id_customer = ?");
-        $st->execute([$id]);
-        return (int)$st->fetchColumn();
-    }
+
 
 }

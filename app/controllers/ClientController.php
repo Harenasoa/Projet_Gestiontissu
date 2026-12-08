@@ -7,12 +7,6 @@ class ClientController {
         return new ClientRepository(Flight::get('db'));
     }
 
-    private static $messages = [
-        'cree'      => ['success', 'Client créé avec succès.'],
-        'modifie'   => ['success', 'Client modifié avec succès.'],
-        'supprime'  => ['success', 'Client supprimé.'],
-        'commandes' => ['danger',  'Impossible de supprimer : ce client a des commandes.'],
-    ];
 
     private static function afficher($vue, $titre, $donnees = [], $ariane = []) {
         afficher($vue, $titre, $donnees, $ariane);
@@ -57,90 +51,76 @@ class ClientController {
         ], ['Clients' => url_liste('clients', '/clients'), trim($client['nom'] . ' ' . $client['prenom']) => null]);
     }
 
-//     public static function page404() {
-//         Flight::response()->status(404); 
-//         self::afficher('404', 'Page introuvable');
-//     }
+    public static function page404() {
+        page_erreur(404);
+    }
 
-//  public static function create() {
-//         Garde::exigerConnexion();
-//         self::afficher('clients/form', 'Nouveau client', [
-//             'titre'   => 'Nouveau client',
-//             'action'  => url('/clients'),
-//             'valeurs' => ['nom' => '', 'prenom' => '', 'telephone' => '', 'email' => '', 'adresse' => ''],
-//             'erreurs' => [],
-//             'retour'  => url('/clients'),
-//         ]);
-//     }
+    private static function formulaire($titre, $action, $valeurs, $erreurs, $retour) {
+        $ariane = ['Clients' => url_liste('clients', '/clients')];
+        if (!empty($valeurs['id_client'])) {
+            $ariane[$valeurs['nom']] = url('/clients/' . $valeurs['id_client']);
+        }
+        $ariane[$titre] = null;
+        self::afficher('clients/form', $titre, [
+            'titre'   => $titre,
+            'action'  => $action,
+            'valeurs' => $valeurs,
+            'erreurs' => $erreurs,
+            'retour'  => $retour,
+        ], $ariane);
+    }
 
-//     public static function store() {
-//         Garde::exigerConnexion();
-//         $res = ClientValidator::valider((array)Flight::request()->data->getData());
+    public static function create() {
+        Garde::exigerConnexion();
+        self::formulaire('Nouveau client', url('/clients'),
+            ['nom' => '', 'prenom' => '', 'telephone' => '', 'email' => '', 'adresse' => ''],
+            [], url_liste('clients', '/clients'));
+    }
 
-//         if (!$res['ok']) {
-//             self::afficher('clients/form', 'Nouveau client', [
-//                 'titre'   => 'Nouveau client',
-//                 'action'  => url('/clients'),
-//                 'valeurs' => $res['valeurs'],
-//                 'erreurs' => $res['erreurs'],
-//                 'retour'  => url('/clients'),
-//             ]);
-//             return;
-//         }
+    public static function store() {
+        Garde::exigerConnexion();
+        $res = ClientValidator::valider((array)Flight::request()->data->getData());
 
-//         $id = self::repo()->creer($res['valeurs']);
-//         Flight::redirect('/clients/' . $id . '?msg=cree');
-//     }
+        if (!$res['ok']) {
+            flash('danger', "Client non enregistré : corrigez les champs signalés.");
+            self::formulaire('Nouveau client', url('/clients'), $res['valeurs'], $res['erreurs'], url_liste('clients', '/clients'));
+            return;
+        }
 
-//     public static function edit($id) {
-//         Garde::exigerConnexion();
-//         $client = self::repo()->trouver($id);
-//         if (!$client) { self::page404(); return; }
+        $id = self::repo()->creer($res['valeurs']);
+        flash('success', 'Client « ' . $res['valeurs']['nom'] . ' » créé avec succès.');
+        Flight::redirect('/clients/' . $id);
+    }
 
-//         self::afficher('clients/form', 'Modifier le client', [
-//             'titre'   => 'Modifier le client',
-//             'action'  => url('/clients/' . $id . '/modifier'),
-//             'valeurs' => $client,
-//             'erreurs' => [],
-//             'retour'  => url('/clients/' . $id),
-//         ]);
-//     }
+    public static function edit($id) {
+        Garde::exigerConnexion();
+        $client = self::repo()->trouver($id);
+        if (!$client) { self::page404(); return; }
 
-//     public static function update($id) {
-//         Garde::exigerConnexion();
-//         $repo = self::repo();
-//         if (!$repo->trouver($id)) { self::page404(); return; }
+        self::formulaire('Modifier le client', url('/clients/' . $id . '/modifier'), $client, [], url('/clients/' . $id));
+    }
 
-//         $res = ClientValidator::valider((array)Flight::request()->data->getData());
+    public static function update($id) {
+        Garde::exigerConnexion();
+        $repo = self::repo();
+        if (!$repo->trouver($id)) { self::page404(); return; }
 
-//         if (!$res['ok']) {
-//             self::afficher('clients/form', 'Modifier le client', [
-//                 'titre'   => 'Modifier le client',
-//                 'action'  => url('/clients/' . $id . '/modifier'),
-//                 'valeurs' => $res['valeurs'],
-//                 'erreurs' => $res['erreurs'],
-//                 'retour'  => url('/clients/' . $id),
-//             ]);
-//             return;
-//         }
+        $res = ClientValidator::valider((array)Flight::request()->data->getData());
 
-//         $repo->modifier($id, $res['valeurs']);
-//         Flight::redirect('/clients/' . $id . '?msg=modifie');
-//     }
+        if (!$res['ok']) {
+            flash('danger', "Modifications non enregistrées : corrigez les champs signalés.");
+            self::formulaire('Modifier le client', url('/clients/' . $id . '/modifier'),
+                $res['valeurs'] + ['id_client' => $id], $res['erreurs'], url('/clients/' . $id));
+            return;
+        }
 
-//         public static function delete($id) {
-//         Garde::exigerRole(1);
-//         $repo = self::repo();
-//         if (!$repo->trouver($id)) { self::page404(); return; }
+        $repo->modifier($id, $res['valeurs']);
+                flash('success', 'Client modifié avec succès.');
 
-//         if ($repo->compterCommandes($id) > 0) {
-//             Flight::redirect('/clients/' . $id . '?msg=commandes');
-//             return;
-//         }
+        Flight::redirect('/clients/' . $id . '?msg=modifie');
+    }
 
-//         $repo->supprimer($id);
-//         Flight::redirect('/clients?msg=supprime');
-//     }
+
 
 
 
