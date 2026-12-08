@@ -15,4 +15,20 @@ class ProduitController {
             'produits' => $produits
         ]);
     }
+
+    public static function show($id) {
+        Garde::exigerConnexion();
+
+        $p = ProduitRepository::trouver($id);
+
+        if (!$p) {
+            self::page404();
+            return;
+        }
+
+        self::afficher('produits/show', 'Détail du produit', [
+            'produit' => $p
+        ]);
+    }
+
 }
