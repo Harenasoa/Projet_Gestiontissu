@@ -37,10 +37,10 @@
 
 ## Étape 1 : Organisation du binôme
 
-- [Terminé] Contexte et nom du projet choisis
-- [Terminé] Dépôt Git partagé créé, les deux membres y ont accès
-- [Terminé] `.gitignore` en place (au minimum `vendor/`)
-- [En cours] Règles de travail écrites (branches, messages de commit)
+- [x] Contexte et nom du projet choisis
+- [x] Dépôt Git partagé créé, les deux membres y ont accès
+- [x] `.gitignore` en place (au minimum `vendor/`)
+- [] Règles de travail écrites (branches, messages de commit)
 
 **Répartition du travail pour cette étape :** 
  Dépôt Git partagé créé, les deux membres y ont accès [4192]
@@ -54,10 +54,10 @@
 
 ## Étape 2 : Environnement
 
-- [Termine] PHP installé (version : …)
-- [Termine] Composer installé (version : …)
-- [Termine] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
-- [termine] Environnement identique ou comparable chez les deux membres
+- [x] PHP installé (version : …)
+- [x] Composer installé (version : …)
+- [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
+- [x] Environnement identique ou comparable chez les deux membres
 
 **Difficultés rencontrées et solutions trouvées :** …
 
@@ -65,10 +65,10 @@
 
 ## Étape 3 : Premier « Hello » avec Flight
 
-- [Termine] FlightPHP installé
-- [Termine] Une première route répond dans le navigateur
+- [x] FlightPHP installé
+- [x] Une première route répond dans le navigateur
 - [ ] Choix de départ : minimal / squelette (barrer la mention inutile)
-- [En cours] Le rôle de chaque dossier ou fichier principal est compris
+- [x] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 
@@ -79,9 +79,9 @@
 
 ## Étape 4 : Cahier des charges et note de recherche
 
-- [Termine ] Cahier des charges lu par les deux membres
-- [ Termine] Rôles et droits de chaque rôle définis (tableau ci-dessous)
-- [En cours] Réponses aux pistes de recherche commencées
+- [x] Cahier des charges lu par les deux membres
+- [x] Rôles et droits de chaque rôle définis (tableau ci-dessous)
+- [x] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
@@ -112,12 +112,12 @@ Gérer les comptes et les rôles	|Non	|Non	|Non	|Oui
 
 ## Étape 5 : Modèle de données et base SQLite
 
-- [Termine] Attributs, types, clés et contraintes définis pour chaque entité
+- [x] Attributs, types, clés et contraintes définis pour chaque entité
 - [A faire] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
-- [Termine] Fichier `schema.sql` écrit
-- [Terminé] Fichier `seed.sql` avec des données de démonstration
-- [Terminé] Base SQLite créée à partir des scripts
-- [Terminé] Connexion PDO fonctionnelle
+- [x] Fichier `schema.sql` écrit
+- [x] Fichier `seed.sql` avec des données de démonstration
+- [x] Base SQLite créée à partir des scripts
+- [x] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
@@ -131,13 +131,13 @@ Gérer les comptes et les rôles	|Non	|Non	|Non	|Oui
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [Termine] | 07-12-26 | 4127 |
-| Pagination | [Termine] | 07-12-26 | 4127 |
-| Détail | [Termine] | 07-12-26 | 4127 |
-| Page 404 pour un identifiant inexistant | [Termine] | 07-12-26 | 4127 |
-| Formulaire de création avec validation côté serveur | [Termine] | 07-12-26 | 4127 |
-| Modification | [Terminer] | 07-12-26 | 4127 |
-| Suppression avec confirmation | [Terminer] | 07-12-26 | 4127 |
+| Liste | [x] | 07-12-26 | 4127 |
+| Pagination | [x] | 07-12-26 | 4127 |
+| Détail | [x] | 07-12-26 | 4127 |
+| Page 404 pour un identifiant inexistant | [x] | 07-12-26 | 4127 |
+| Formulaire de création avec validation côté serveur | [x] | 07-12-26 | 4127 |
+| Modification | [x] | 07-12-26 | 4127 |
+| Suppression avec confirmation | [x] | 07-12-26 | 4127 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 J'ai fait toutes les fonctions qui ont un rapport avec la base (requettes sql) dans ClientRepository et ClientController ne sert plus qu'a afficher les views et appeler ces fonctions par rapport aux routes, pour la gestion des erreurs, les verifications et creations des messages d'erreur se font dans service ClientValidation dans une seule fonction valider que l'on va ensuite appeler dans la fonction store du controller 
@@ -149,11 +149,11 @@ J'ai fait toutes les fonctions qui ont un rapport avec la base (requettes sql) d
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [ ] | … | … |
-| Connexion avec mot de passe haché | [ ] | … | … |
-| Déconnexion | [ ] | … | … |
-| Protection des pages selon le rôle | [ ] | … | … |
-| Contrôle des droits sur chaque route | [ ] | … | … |
+| Inscription | [x] | 07-12-26 | 4192 |
+| Connexion avec mot de passe haché | [x] | 07-12-26 | 4192 |
+| Déconnexion | [x] | 07-12-26 | 4192 |
+| Protection des pages selon le rôle | [x] | 07-12-26 | 4192 |
+| Contrôle des droits sur chaque route | [x] | 07-12-26 | 4192 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
@@ -164,20 +164,22 @@ J'ai fait toutes les fonctions qui ont un rapport avec la base (requettes sql) d
 ## Étape 8 : Maquettes et retours visuels
 
 - [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
+- [x] Messages de succès et d'erreur présents
 - [ ] État « liste vide » présent
 - [ ] Indicateur de chargement ou retour après une action
 
 **Décisions de design prises (couleurs, polices, composants) :** …
-
+Pour les messages qui s'affichent :
+cree , modifie ,supprime en vert pour indiquer que l'action a bien ete effectuer
+supprimer un client qui a une commande en rouge pour indique l'interdiction 
 ---
 
 ## Étape 9 : Jalon de fin de séance
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` expliquant comment installer et lancer le projet
-- [ ] Base SQLite créée par script
-- [ ] Liste des clients affichée depuis la base
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` expliquant comment installer et lancer le projet
+- [x] Base SQLite créée par script
+- [x] Liste des clients affichée depuis la base
 
 **Adresse du dernier commit : …**
 
@@ -189,7 +191,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 07-12-26 | 12h |  | … | … |
 
 ---
 

@@ -1,13 +1,10 @@
 <?php
 require_once __DIR__ . '/vendor/autoload.php';
 
-<<<<<<< HEAD
-=======
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
->>>>>>> 684e3d1 (ajustement et  modification authentification)
 $db = require __DIR__ . '/config/database.php';
 Flight::set('db', $db);
 Flight::set('flight.views.path', __DIR__ . '/app/views');
@@ -17,8 +14,6 @@ require_once __DIR__ . '/app/repositories/ClientRepository.php';
 require_once __DIR__ . '/app/services/ClientValidator.php';
 require_once __DIR__ . '/app/controllers/ClientController.php';
 
-<<<<<<< HEAD
-=======
 Flight::map('db', function () use ($db) {
     return $db;
 });
@@ -30,7 +25,6 @@ Flight::set('flight.views.path', __DIR__ . '/app/views');
 
 require_once __DIR__ . '/app/routes.php';
 
->>>>>>> 684e3d1 (ajustement et  modification authentification)
 Flight::route('/', function () {
     echo "Bienvenue dans GestionTissus<br><a href='" . url('/clients') . "'>Voir les clients</a>";
 });
@@ -41,12 +35,10 @@ Flight::route('/test-db', function () use ($db) {
     echo "<br>Version SQLite : " . $resultat['sqlite_version()'];
 });
 
-<<<<<<< HEAD
 require_once __DIR__ . '/app/routes.php';
 
 
 Flight::start();
-=======
 Flight::route('/produits', function () use ($db) {
     Garde::exigerConnexion();
 
@@ -56,4 +48,3 @@ Flight::route('/produits', function () use ($db) {
 });
 
 Flight::start();
->>>>>>> 684e3d1 (ajustement et  modification authentification)
