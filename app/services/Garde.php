@@ -30,4 +30,14 @@ class Garde {
             Flight::halt(403, 'Accès refusé');
         }
     }
+
+     public static function refuser($message = null) {
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+        Flight::view()->set('message', $message);
+        Flight::render('403', [], 'contenu');
+        $html = Flight::view()->fetch('layout', ['titre' => 'Accès refusé', 'ariane' => []]);
+        Flight::halt(403, $html);
+    }
 }
