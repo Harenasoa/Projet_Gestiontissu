@@ -1,24 +1,23 @@
 <?php
 class ClientController {
 
-    const PAR_PAGE = 5; 
+    const PAR_PAGE = 10;
 
     private static function repo() {
         return new ClientRepository(Flight::get('db'));
     }
 
-
     private static function afficher($vue, $titre, $donnees = [], $ariane = []) {
         afficher($vue, $titre, $donnees, $ariane);
     }
-
 
     public static function index() {
         Garde::exigerConnexion();
         memoriser_liste('clients');
         $repo = self::repo();
         $q = Flight::request()->query;
-        
+
+        // Paramètres de tri et de recherche lus dans l'adresse (ils y restent)
         $f = [
             'q'   => trim((string)$q->q),
             'tri' => isset(ClientRepository::TRIS[(string)$q->tri]) ? (string)$q->tri : 'id_client',
@@ -115,13 +114,11 @@ class ClientController {
         }
 
         $repo->modifier($id, $res['valeurs']);
-                flash('success', 'Client modifié avec succès.');
-
-        Flight::redirect('/clients/' . $id . '?msg=modifie');
+        flash('success', 'Client modifié avec succès.');
+        Flight::redirect('/clients/' . $id);
     }
 
-
- public static function delete($id) {
+    public static function delete($id) {
         Garde::exigerRole([ROLE_ADMIN, ROLE_GESTIONNAIRE]);
         $repo = self::repo();
         $client = $repo->trouver($id);
@@ -138,6 +135,4 @@ class ClientController {
         flash('success', "Client « {$client['nom']} » placé dans la corbeille. Ses commandes passées sont conservées.");
         rediriger_liste('clients', '/clients');
     }
-
-
 }

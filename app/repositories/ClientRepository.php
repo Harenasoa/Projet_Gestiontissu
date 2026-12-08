@@ -2,11 +2,6 @@
 class ClientRepository {
     private $db;
 
-
-
-    public function __construct(PDO $db) {
-        $this->db = $db;
-    }
     const TRIS = [
         'id_client'      => 'c.id_client',
         'nom'            => 'c.nom',
@@ -15,6 +10,9 @@ class ClientRepository {
         'derniere'       => 'derniere_commande',
     ];
 
+    public function __construct(PDO $db) {
+        $this->db = $db;
+    }
 
     private function filtre($f) {
         $where = ['c.deleted_at IS NULL'];
@@ -62,7 +60,7 @@ class ClientRepository {
     }
 
     public function trouver($id) {
-        $st = $this->db->prepare("SELECT * FROM Client WHERE id_client = ?");
+        $st = $this->db->prepare("SELECT * FROM Client WHERE id_client = ? AND deleted_at IS NULL");
         $st->execute([$id]);
         return $st->fetch();
     }
@@ -75,9 +73,9 @@ class ClientRepository {
 
     public function creer($v) {
         $st = $this->db->prepare(
-            "INSERT INTO Client (nom, prenom, telephone, email, adresse) VALUES (?, ?, ?, ?, ?)"
+            "INSERT INTO Client (nom, prenom, telephone, email, adresse, date_creation) VALUES (?, ?, ?, ?, ?, ?)"
         );
-        $st->execute([$v['nom'], $v['prenom'], $v['telephone'], $v['email'], $v['adresse']]);
+        $st->execute([$v['nom'], $v['prenom'], $v['telephone'], $v['email'], $v['adresse'], date('Y-m-d H:i:s')]);
         return (int)$this->db->lastInsertId();
     }
 
@@ -93,7 +91,15 @@ class ClientRepository {
         $st->execute([date('Y-m-d H:i:s'), $id]);
     }
 
+    public function restaurer($id) {
+        $st = $this->db->prepare("UPDATE Client SET deleted_at = NULL WHERE id_client = ?");
+        $st->execute([$id]);
+    }
 
+    public function supprimerDefinitivement($id) {
+        $st = $this->db->prepare("DELETE FROM Client WHERE id_client = ? AND deleted_at IS NOT NULL");
+        $st->execute([$id]);
+    }
 
     public function compterCommandes($id) {
         $st = $this->db->prepare("SELECT COUNT(*) FROM Commande WHERE id_customer = ?");
@@ -123,4 +129,10 @@ class ClientRepository {
         return $st->fetchAll();
     }
 
+    public function corbeille() {
+        return $this->db->query(
+            "SELECT c.*, (SELECT COUNT(*) FROM Commande k WHERE k.id_customer = c.id_client) AS nb_commandes
+             FROM Client c WHERE c.deleted_at IS NOT NULL ORDER BY c.deleted_at DESC"
+        )->fetchAll();
+    }
 }

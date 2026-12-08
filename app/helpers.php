@@ -1,5 +1,4 @@
 <?php
-
 if (!function_exists('e')) {
     function e($valeur) {
         return htmlspecialchars((string)$valeur, ENT_QUOTES, 'UTF-8');
