@@ -21,6 +21,7 @@ class ClientController {
 
 
     public static function index() {
+        Garde::exigerConnexion();
         $repo  = self::repo();
         $total = $repo->compter();
         $nbPages = max(1, (int)ceil($total / self::PAR_PAGE));
@@ -41,6 +42,7 @@ class ClientController {
     }
 
  public static function show($id) {
+        Garde::exigerConnexion();
         $client = self::repo()->trouver($id);
         if (!$client) { self::page404(); return; }
 
@@ -57,6 +59,7 @@ class ClientController {
     }
 
  public static function create() {
+        Garde::exigerConnexion();
         self::afficher('clients/form', 'Nouveau client', [
             'titre'   => 'Nouveau client',
             'action'  => url('/clients'),
@@ -67,6 +70,7 @@ class ClientController {
     }
 
     public static function store() {
+        Garde::exigerConnexion();
         $res = ClientValidator::valider((array)Flight::request()->data->getData());
 
         if (!$res['ok']) {
@@ -85,6 +89,7 @@ class ClientController {
     }
 
     public static function edit($id) {
+        Garde::exigerConnexion();
         $client = self::repo()->trouver($id);
         if (!$client) { self::page404(); return; }
 
@@ -98,6 +103,7 @@ class ClientController {
     }
 
     public static function update($id) {
+        Garde::exigerConnexion();
         $repo = self::repo();
         if (!$repo->trouver($id)) { self::page404(); return; }
 
@@ -119,6 +125,7 @@ class ClientController {
     }
 
         public static function delete($id) {
+        Garde::exigerRole(1);
         $repo = self::repo();
         if (!$repo->trouver($id)) { self::page404(); return; }
 

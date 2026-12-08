@@ -11,6 +11,7 @@ $email = $email ?? '';
     <meta charset="UTF-8">
     <title>Inscription</title>
     <link rel="stylesheet" href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>/public/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
 </head>
 <body class="bg-light">
     <div class="container mt-5" style="max-width: 450px;">
