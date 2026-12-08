@@ -5,20 +5,38 @@ class ClientRepository {
     public function __construct(PDO $db) {
         $this->db = $db;
     }
+    const TRIS = ['id_client', 'nom', 'prenom', 'telephone', 'email'];
+
+
+        private function filtre($f) {
+        if ($f['q'] === '') return ['', []];
+        $l = '%' . $f['q'] . '%';
+        return [
+            "WHERE nom LIKE ? OR prenom LIKE ? OR telephone LIKE ? OR email LIKE ?",
+            [$l, $l, $l, $l]
+        ];
+    }
 
     public function compter() {
         return (int)$this->db->query("SELECT COUNT(*) FROM Client")->fetchColumn();
     }
 
-    public function listerPage($page, $parPage) {
+ public function listerPage($page, $parPage, $f) {
+        [$where, $args] = $this->filtre($f);
+        $col = in_array($f['tri'], self::TRIS, true) ? $f['tri'] : 'id_client';
+        $dir = $f['dir'] === 'asc' ? 'ASC' : 'DESC';
         $debut = ($page - 1) * $parPage;
-        $st = $this->db->prepare("SELECT * FROM Client ORDER BY id_client DESC LIMIT ? OFFSET ?");
-        $st->bindValue(1, $parPage, PDO::PARAM_INT);
-        $st->bindValue(2, $debut, PDO::PARAM_INT);
+
+        $st = $this->db->prepare(
+            "SELECT * FROM Client $where ORDER BY $col $dir, id_client DESC LIMIT ? OFFSET ?"
+        );
+        $i = 1;
+        foreach ($args as $a) $st->bindValue($i++, $a);
+        $st->bindValue($i++, $parPage, PDO::PARAM_INT);
+        $st->bindValue($i,   $debut,   PDO::PARAM_INT);
         $st->execute();
         return $st->fetchAll();
     }
-
     public function trouver($id) {
         $st = $this->db->prepare("SELECT * FROM Client WHERE id_client = ?");
         $st->execute([$id]);

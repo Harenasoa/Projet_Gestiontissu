@@ -7,7 +7,7 @@ class ClientController {
         return new ClientRepository(Flight::get('db'));
     }
 
-    
+
 
     private static $messages = [
         'cree'      => ['success', 'Client créé avec succès.'],
@@ -24,25 +24,33 @@ class ClientController {
 
     public static function index() {
         Garde::exigerConnexion();
-        $repo  = self::repo();
-        $total = $repo->compter();
+        $repo = self::repo();
+        $q    = Flight::request()->query;
+
+        $f = [
+            'q'   => trim((string)$q->q),
+            'tri' => in_array((string)$q->tri, ClientRepository::TRIS, true) ? (string)$q->tri : 'id_client',
+            'dir' => (string)$q->dir === 'asc' ? 'asc' : 'desc',
+        ];
+
+        $total   = $repo->compter($f);
         $nbPages = max(1, (int)ceil($total / self::PAR_PAGE));
 
-        $page = (int)Flight::request()->query->page;
+        $page = (int)$q->page;
         if ($page < 1) $page = 1;
         if ($page > $nbPages) $page = $nbPages;
 
-        $cle = (string)Flight::request()->query->msg;
+        $cle = (string)$q->msg;
 
         self::afficher('clients/index', 'Clients', [
-            'clients' => $repo->listerPage($page, self::PAR_PAGE),
+            'clients' => $repo->listerPage($page, self::PAR_PAGE, $f),
             'page'    => $page,
             'nbPages' => $nbPages,
             'total'   => $total,
+            'f'       => $f,
             'message' => self::$messages[$cle] ?? null,
         ]);
     }
-
  public static function show($id) {
         Garde::exigerConnexion();
         $client = self::repo()->trouver($id);

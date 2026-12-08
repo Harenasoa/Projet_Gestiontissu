@@ -54,10 +54,10 @@ Combiner l'authentification et la liste des clients dans un seul projet en regla
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Tables `Category` et `Product` ajoutées au schéma | [x] | 07-12-26 | 4127 |
-| Liste des produits avec leur catégorie | [x] | … | … |
-| Détail d'un produit | [x] | … | … |
-| Création et modification d'un produit (prix, stock, catégorie) | [x] | … | … |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
+| Liste des produits avec leur catégorie | [x] | 07-12-26 | 4127 |
+| Détail d'un produit | [x] | 07-12-26 | 4127 |
+| Création et modification d'un produit (prix, stock, catégorie) | [x] | 07-12-26 | 4127 |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | 07-12-26 | 4127 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
@@ -92,11 +92,11 @@ Combiner l'authentification et la liste des clients dans un seul projet en regla
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
-| Filtres (statut, date, catégorie) | [ ] | … | … |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 07-12-26 | 4127 |
+| Recherche textuelle avec délai de déclenchement | [x] | 07-12-26 | 4127|
+| Filtres (statut, date, catégorie) | [ ] | 07-12-26 | 4127 |
 | Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [ ] | … | … |
+| Message clair quand aucun résultat ne correspond | [x] | 07-12-26 | 4127 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
