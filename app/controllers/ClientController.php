@@ -121,7 +121,23 @@ class ClientController {
     }
 
 
+ public static function delete($id) {
+        Garde::exigerRole([ROLE_ADMIN, ROLE_GESTIONNAIRE]);
+        $repo = self::repo();
+        $client = $repo->trouver($id);
+        if (!$client) { self::page404(); return; }
 
+        $enCours = $repo->compterCommandesEnCours($id);
+        if ($enCours > 0) {
+            flash('danger', "« {$client['nom']} » n'a pas été supprimé : il a $enCours commande(s) en cours. Livrez-les ou annulez-les d'abord.");
+            Flight::redirect('/clients/' . $id);
+            return;
+        }
+
+        $repo->supprimer($id);
+        flash('success', "Client « {$client['nom']} » placé dans la corbeille. Ses commandes passées sont conservées.");
+        rediriger_liste('clients', '/clients');
+    }
 
 
 }

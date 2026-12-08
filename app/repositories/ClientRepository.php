@@ -2,6 +2,8 @@
 class ClientRepository {
     private $db;
 
+
+
     public function __construct(PDO $db) {
         $this->db = $db;
     }
@@ -55,7 +57,7 @@ class ClientRepository {
         return $st->fetchAll();
     }
 
-        public function tousActifs() {
+    public function tousActifs() {
         return $this->db->query("SELECT id_client, nom, prenom, telephone FROM Client WHERE deleted_at IS NULL ORDER BY nom, prenom")->fetchAll();
     }
 
@@ -65,7 +67,11 @@ class ClientRepository {
         return $st->fetch();
     }
 
-
+    public function trouverMemeSupprime($id) {
+        $st = $this->db->prepare("SELECT * FROM Client WHERE id_client = ?");
+        $st->execute([$id]);
+        return $st->fetch();
+    }
 
     public function creer($v) {
         $st = $this->db->prepare(
@@ -82,11 +88,39 @@ class ClientRepository {
         $st->execute([$v['nom'], $v['prenom'], $v['telephone'], $v['email'], $v['adresse'], $id]);
     }
 
-        public function supprimer($id) {
-        $st = $this->db->prepare("DELETE FROM Client WHERE id_client = ?");
-        $st->execute([$id]);
+    public function supprimer($id) {
+        $st = $this->db->prepare("UPDATE Client SET deleted_at = ? WHERE id_client = ?");
+        $st->execute([date('Y-m-d H:i:s'), $id]);
     }
 
 
+
+    public function compterCommandes($id) {
+        $st = $this->db->prepare("SELECT COUNT(*) FROM Commande WHERE id_customer = ?");
+        $st->execute([$id]);
+        return (int)$st->fetchColumn();
+    }
+
+    public function compterCommandesEnCours($id) {
+        $st = $this->db->prepare(
+            "SELECT COUNT(*) FROM Commande WHERE id_customer = ? AND deleted_at IS NULL AND statut IN ('brouillon', 'validee')"
+        );
+        $st->execute([$id]);
+        return (int)$st->fetchColumn();
+    }
+
+    public function commandes($id, $idVendeur = null) {
+        $sql = "SELECT k.id_commande, k.numero_commande, k.date_commande, k.statut, k.montant_total
+                FROM Commande k
+                WHERE k.id_customer = ? AND k.deleted_at IS NULL";
+        $args = [$id];
+        if ($idVendeur) {
+            $sql .= " AND k.id_user = ?";
+            $args[] = $idVendeur;
+        }
+        $st = $this->db->prepare($sql . " ORDER BY k.date_commande DESC LIMIT 20");
+        $st->execute($args);
+        return $st->fetchAll();
+    }
 
 }

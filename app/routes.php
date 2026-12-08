@@ -12,6 +12,8 @@ Flight::route('GET /', function () {
 });
 
 
+
+
 Flight::route('GET /inscription', ['AuthController', 'afficherInscription']);
 Flight::route('POST /inscription', ['AuthController', 'traiterInscription']);
 
