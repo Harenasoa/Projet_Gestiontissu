@@ -1,29 +1,50 @@
-<?php if ($message): ?>
-  <div class="alert alert-<?= $message[0] ?>"><?= e($message[1]) ?></div>
-<?php endif; ?>
-
-<div class="card">
-  <div class="card-header"><h4 class="mb-0">Client n° <?= $client['id_client'] ?></h4></div>
-  <div class="card-body">
-    <dl class="row mb-0">
-      <dt class="col-sm-3">Nom</dt>        <dd class="col-sm-9"><?= e($client['nom']) ?></dd>
-      <dt class="col-sm-3">Prénom</dt>     <dd class="col-sm-9"><?= e($client['prenom']) ?></dd>
-      <dt class="col-sm-3">Téléphone</dt>  <dd class="col-sm-9"><?= e($client['telephone']) ?></dd>
-      <dt class="col-sm-3">Email</dt>      <dd class="col-sm-9"><?= e($client['email']) ?></dd>
-      <dt class="col-sm-3">Adresse</dt>    <dd class="col-sm-9"><?= e($client['adresse']) ?></dd>
-      <dt class="col-sm-3">Créé le</dt>    <dd class="col-sm-9"><?= e($client['date_creation']) ?></dd>
-    </dl>
+<?php $nomComplet = trim($client['nom'] . ' ' . $client['prenom']); ?>
+<div class="top">
+  <h2><?= e($nomComplet) ?></h2>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="<?= url('/commandes/nouvelle?client=' . $client['id_client']) ?>" class="btn btn-primary">+ Nouvelle commande</a>
+    <a href="<?= url('/clients/' . $client['id_client'] . '/modifier') ?>" class="btn btn-outline-secondary">Modifier</a>
   </div>
-  <div class="card-footer d-flex gap-2">
-    <a href="<?= url('/clients') ?>" class="btn btn-secondary">Retour</a>
-    <a href="<?= url('/clients/' . $client['id_client'] . '/modifier') ?>" class="btn btn-primary">Modifier</a>
+</div>
 
-
-    <?php if ((int)($_SESSION['user']['id_role'] ?? 0) === 1): ?>
-      <form method="post" action="<?= url('/clients/' . $client['id_client'] . '/supprimer') ?>"
-            onsubmit="return confirm('Voulez-vous vraiment supprimer ce client ?');">
-        <button type="submit" class="btn btn-danger">Supprimer</button>
-      </form>
+<div class="cols">
+  <div class="panel">
+    <div class="panel-pad pb-2"><h3 class="h5 mb-0">Commandes <?= est_gestionnaire() ? '' : '(les vôtres)' ?></h3></div>
+    <?php if (!$commandes): ?>
+      <?= etat_vide('Aucune commande', 'Ce client n\'a encore passé aucune commande.', url('/commandes/nouvelle?client=' . $client['id_client']), '+ Créer sa première commande') ?>
+    <?php else: ?>
+      <table>
+        <thead><tr><th>N°</th><th>Date</th><th>Statut</th><th class="num">Montant</th></tr></thead>
+        <tbody>
+          <?php foreach ($commandes as $k): ?>
+            <tr>
+              <td><a href="<?= url('/commandes/' . $k['id_commande']) ?>"><?= e($k['numero_commande']) ?></a></td>
+              <td><?= format_date($k['date_commande']) ?></td>
+              <td><?= badge_statut($k['statut']) ?></td>
+              <td class="num"><?= format_ar($k['montant_total']) ?></td>
+            </tr>
+          <?php endforeach; ?>
+        </tbody>
+      </table>
     <?php endif; ?>
+  </div>
+
+  <div class="panel panel-pad">
+    <h3 class="h5">Coordonnées</h3>
+    <dl class="dl">
+      <dt>Téléphone</dt> <dd><?= e($client['telephone']) ?: '<span class="muted">—</span>' ?></dd>
+      <dt>E-mail</dt>    <dd><?= e($client['email']) ?: '<span class="muted">—</span>' ?></dd>
+      <dt>Adresse</dt>   <dd><?= e($client['adresse']) ?: '<span class="muted">—</span>' ?></dd>
+      <dt>Client depuis</dt> <dd><?= format_date($client['date_creation'], false) ?></dd>
+    </dl>
+    <div class="form-actions mt-3">
+      <a href="<?= e($retour) ?>" class="btn btn-outline-secondary">← Retour à la liste</a>
+      <?php if (est_gestionnaire()): ?>
+        <form method="post" action="<?= url('/clients/' . $client['id_client'] . '/supprimer') ?>"
+              data-confirm="Placer « <?= e($nomComplet) ?> » dans la corbeille ? Ses commandes passées seront conservées.">
+          <button type="submit" class="btn btn-outline-danger" data-loading="Suppression…">Supprimer</button>
+        </form>
+      <?php endif; ?>
+    </div>
   </div>
 </div>

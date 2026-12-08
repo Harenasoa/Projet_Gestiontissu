@@ -11,8 +11,13 @@ Flight::route('GET /', function () {
     echo "Bienvenue dans GestionTissus";
 });
 
+Flight::map('notFound', function () {
+    page_erreur(404);
+});
 
-
+Flight::map('methodNotFound', function () {
+    page_erreur(404);
+});
 
 Flight::route('GET /inscription', ['AuthController', 'afficherInscription']);
 Flight::route('POST /inscription', ['AuthController', 'traiterInscription']);
