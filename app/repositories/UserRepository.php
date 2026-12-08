@@ -1,20 +1,27 @@
 <?php
 class UserRepository {
-  private $pdo;
-  public function __construct(PDO $pdo) { $this->pdo = $pdo; }
+    private $pdo;
 
-  public function emailExists($email) {
-    $st = $this->pdo->prepare("SELECT 1 FROM users WHERE email=? LIMIT 1");
-    $st->execute([(string)$email]);
-    return (bool)$st->fetchColumn();
-  }
+    public function __construct(PDO $pdo) {
+        $this->pdo = $pdo;
+    }
 
-  public function create($nom, $prenom, $email, $hash, $telephone) {
-    $st = $this->pdo->prepare("
-      INSERT INTO users(nom, prenom, email, password_hash, telephone)
-      VALUES(?,?,?,?,?)
-    ");
-    $st->execute([(string)$nom, (string)$prenom, (string)$email, (string)$hash, (string)$telephone]);
-    return $this->pdo->lastInsertId();
-  }
+    public function emailExiste($email) {
+        $requete = $this->pdo->prepare("SELECT 1 FROM Utilisateur WHERE LOWER(email) = LOWER(?)");
+        $requete->execute([$email]);
+        return (bool) $requete->fetchColumn();
+    }
+
+    public function creer($nom, $email, $hash) {
+        $requete = $this->pdo->prepare("INSERT INTO Utilisateur (nom, email, mot_de_passe, id_role) VALUES (?, ?, ?, 2)");
+        $requete->execute([$nom, $email, $hash]);
+        return (int) $this->pdo->lastInsertId();
+    }
+
+    public function trouverParEmail($email) {
+        $requete = $this->pdo->prepare("SELECT * FROM Utilisateur WHERE LOWER(email) = LOWER(?) LIMIT 1");
+        $requete->execute([$email]);
+        $user = $requete->fetch();
+        return $user ?: null;
+    }
 }
