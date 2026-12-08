@@ -37,4 +37,31 @@ class ProduitRepository {
     }
 
 
+        public static function ajouter($v) {
+        $st = self::db()->prepare(
+            "INSERT INTO Produit (nom, prix_unitaire, quantite_stock, id_category)
+             VALUES (?, ?, ?, ?)"
+        );
+
+        $st->execute([
+            $v['nom'],
+            $v['prix_unitaire'],
+            $v['quantite_stock'],
+            $v['id_category']
+        ]);
+
+        return self::db()->lastInsertId();
+    }
+
+        public static function categorieExiste($id) {
+        $st = self::db()->prepare(
+            "SELECT COUNT(*) FROM Categorie WHERE id_categorie = ?"
+        );
+
+        $st->execute([$id]);
+
+        return $st->fetchColumn() > 0;
+    }
+
+
 }

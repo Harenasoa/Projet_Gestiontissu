@@ -34,4 +34,6 @@ Flight::route('POST /clients/@id:[0-9]+/supprimer', ['ClientController', 'delete
 
 Flight::route('GET /produits',                       ['ProduitController', 'index']);
 Flight::route('GET /produits/@id:[0-9]+',            ['ProduitController', 'show']);
+Flight::route('GET /produits/nouveau',               ['ProduitController', 'create']);
+Flight::route('POST /produits',                      ['ProduitController', 'store']);
 
