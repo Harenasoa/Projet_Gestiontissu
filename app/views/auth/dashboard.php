@@ -31,6 +31,9 @@ $id_role = (int) ($id_role ?? 0);
 
                 <div class="d-flex flex-wrap gap-2 mt-4">
                     <a href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>/clients" class="btn btn-primary">Gérer les clients</a>
+                    <a href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>/produits" class="btn btn-primary">Gérer les produits</a>
+
+
                     <?php if ($id_role === 1): ?>
                         <a href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>/admin" class="btn btn-outline-primary">Aller à la page admin</a>
                     <?php endif; ?>

@@ -12,46 +12,41 @@ class ProduitController {
     }
 
 
-public static function index() {
-    Garde::exigerConnexion();
+    public static function index() {
+        Garde::exigerConnexion();
 
-    $parPage = 5;
+        $parPage = 5;
+        $q = Flight::request()->query;
 
-    $page = (int)(Flight::request()->query->page ?? 1);
+        $f = [
+            'q'   => trim((string)$q->q),
+            'cat' => (int)$q->cat,
+            'tri' => isset(ProduitRepository::TRIS[(string)$q->tri]) ? (string)$q->tri : 'id_produit',
+            'dir' => (string)$q->dir === 'asc' ? 'asc' : 'desc',
+        ];
 
-    if ($page < 1) {
-        $page = 1;
+        $page = max(1, (int)$q->page);
+        $total = ProduitRepository::compter($f);
+        $totalPages = max(1, (int)ceil($total / $parPage));
+        if ($page > $totalPages) $page = $totalPages;
+
+        self::afficher('produits/index', 'Produits', [
+            'produits'   => ProduitRepository::tous($parPage, ($page - 1) * $parPage, $f),
+            'page'       => $page,
+            'totalPages' => $totalPages,
+            'total'      => $total,
+            'f'          => $f,
+            'categories' => ProduitRepository::categories(),
+        ]);
     }
-
-    $total = ProduitRepository::compter();
-    $totalPages = max(1, ceil($total / $parPage));
-
-    if ($page > $totalPages) {
-        $page = $totalPages;
-    }
-
-    $debut = ($page - 1) * $parPage;
-
-    $produits = ProduitRepository::tous($parPage, $debut);
-
-    self::afficher('produits/index', 'Produits', [
-        'produits' => $produits,
-        'page' => $page,
-        'totalPages' => $totalPages,
-        'total' => $total
-    ]);
-}
 
     public static function show($id) {
         Garde::exigerConnexion();
-
         $p = ProduitRepository::trouver($id);
-
         if (!$p) {
             self::page404();
             return;
         }
-
         self::afficher('produits/show', 'Détail du produit', [
             'produit' => $p
         ]);
