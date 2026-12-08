@@ -64,4 +64,20 @@ class ProduitRepository {
     }
 
 
+        public static function modifier($id, $v) {
+        $st = self::db()->prepare(
+            "UPDATE Produit
+             SET nom = ?, prix_unitaire = ?, quantite_stock = ?, id_category = ?
+             WHERE id_produit = ?"
+        );
+
+        $st->execute([
+            $v['nom'],
+            $v['prix_unitaire'],
+            $v['quantite_stock'],
+            $v['id_category'],
+            $id
+        ]);
+    }
+
 }

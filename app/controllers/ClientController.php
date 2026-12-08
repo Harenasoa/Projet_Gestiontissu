@@ -7,6 +7,8 @@ class ClientController {
         return new ClientRepository(Flight::get('db'));
     }
 
+    
+
     private static $messages = [
         'cree'      => ['success', 'Client créé avec succès.'],
         'modifie'   => ['success', 'Client modifié avec succès.'],
@@ -137,5 +139,7 @@ class ClientController {
         $repo->supprimer($id);
         Flight::redirect('/clients?msg=supprime');
     }
+
+
 
 }

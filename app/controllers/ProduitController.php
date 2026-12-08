@@ -6,6 +6,12 @@ class ProduitController {
     }
 
 
+        public static function page404() {
+        Flight::response()->status(404); 
+        self::afficher('404', 'Page introuvable');
+    }
+
+
     public static function index() {
         Garde::exigerConnexion();
 
@@ -79,6 +85,52 @@ class ProduitController {
         }
 
         $id = ProduitRepository::ajouter($v);
+
+        Flight::redirect('/produits/' . $id);
+    }
+
+
+        public static function edit($id) {
+        Garde::exigerRole(1);
+
+        $p = ProduitRepository::trouver($id);
+
+        if (!$p) {
+            self::page404();
+            return;
+        }
+
+        self::formulaire(
+            'Modifier le produit',
+            url('/produits/' . $id . '/modifier'),
+            $p,
+            [],
+            url('/produits/' . $id)
+        );
+    }
+
+      public static function update($id) {
+        Garde::exigerRole(1);
+
+        if (!ProduitRepository::trouver($id)) {
+            self::page404();
+            return;
+        }
+
+        [$v, $e] = ProduitValidator::valider();
+
+        if ($e) {
+            self::formulaire(
+                'Modifier le produit',
+                url('/produits/' . $id . '/modifier'),
+                $v,
+                $e,
+                url('/produits/' . $id)
+            );
+            return;
+        }
+
+        ProduitRepository::modifier($id, $v);
 
         Flight::redirect('/produits/' . $id);
     }

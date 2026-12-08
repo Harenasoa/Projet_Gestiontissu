@@ -36,4 +36,6 @@ Flight::route('GET /produits',                       ['ProduitController', 'inde
 Flight::route('GET /produits/@id:[0-9]+',            ['ProduitController', 'show']);
 Flight::route('GET /produits/nouveau',               ['ProduitController', 'create']);
 Flight::route('POST /produits',                      ['ProduitController', 'store']);
+Flight::route('GET /produits/@id:[0-9]+/modifier',   ['ProduitController', 'edit']);
+Flight::route('POST /produits/@id:[0-9]+/modifier',  ['ProduitController', 'update']);
 
