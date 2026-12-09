@@ -57,3 +57,5 @@ Flight::route('POST /commandes/@id:[0-9]+/lignes/@ligne:[0-9]+',      ['Commande
 Flight::route('POST /commandes/@id:[0-9]+/lignes/@ligne:[0-9]+/supprimer', ['CommandeController', 'supprimerLigne']);
 Flight::route('POST /commandes/@id:[0-9]+/statut',                    ['CommandeController', 'changerStatut']);
 Flight::route('POST /commandes/@id:[0-9]+/supprimer',                 ['CommandeController', 'delete']);
+
+

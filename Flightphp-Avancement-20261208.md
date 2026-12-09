@@ -57,7 +57,7 @@ Combiner l'authentification et la liste des clients dans un seul projet en regla
 | Liste des produits avec leur catégorie | [x] | 07-12-26 | 4127 |
 | Détail d'un produit | [x] | 07-12-26 | 4127 |
 | Création et modification d'un produit (prix, stock, catégorie) | [x] | 07-12-26 | 4127 |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | 07-12-26 | 4127 |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 07-12-26 | 4127 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
@@ -122,8 +122,8 @@ Combiner l'authentification et la liste des clients dans un seul projet en regla
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [4127] Champ `deleted_at` présent sur les entités concernées
+- [4127] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
 - [ ] Les listes et les recherches ignorent les lignes supprimées
 - [ ] Suppression définitive réservée à l'administrateur
 - [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
