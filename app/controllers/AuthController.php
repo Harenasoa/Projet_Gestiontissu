@@ -1,79 +1,59 @@
 <?php
 class AuthController {
 
+    private static function service() {
+        return new UserService(new UserRepository(Flight::db()));
+    }
+
     // ---------- INSCRIPTION ----------
 
     public static function afficherInscription() {
         if (Garde::estConnecte()) {
-            Flight::redirect('/dashboard');
+            Flight::redirect(chemin_accueil());
             return;
         }
 
-        Flight::render('auth/inscription', [
-            'erreur' => '',
-            'succes' => false,
-            'nom'    => '',
-            'email'  => ''
+        afficher('auth/inscription', 'Inscription', [
+            'valeurs' => ['nom' => '', 'prenom' => '', 'email' => ''],
+            'erreurs' => [],
         ]);
     }
 
     public static function traiterInscription() {
         if (Garde::estConnecte()) {
-            Flight::redirect('/dashboard');
+            Flight::redirect(chemin_accueil());
             return;
         }
 
-        $req = Flight::request();
-        $nom = trim((string) ($req->data->nom ?? ''));
-        $email = strtolower(trim((string) ($req->data->email ?? '')));
-        $mdp = (string) ($req->data->mot_de_passe ?? '');
+        // Seuls ces champs sont lus : un champ « id_role » envoyé en plus est ignoré
+        [$valeurs, $erreurs] = self::service()->inscrire((array) Flight::request()->data->getData());
 
-        if ($nom === '' || $email === '' || $mdp === '') {
-            Flight::render('auth/inscription', [
-                'erreur' => 'Veuillez remplir tous les champs.',
-                'succes' => false,
-                'nom'    => $nom,
-                'email'  => $email
+        if ($erreurs) {
+            afficher('auth/inscription', 'Inscription', [
+                'valeurs' => $valeurs,
+                'erreurs' => $erreurs,
             ]);
             return;
         }
 
-        $repo = new UserRepository(Flight::db());
-        $service = new UserService($repo);
-        $erreur = $service->inscrire($nom, $email, $mdp);
-
-        if ($erreur) {
-            Flight::render('auth/inscription', [
-                'erreur' => $erreur,
-                'succes' => false,
-                'nom'    => $nom,
-                'email'  => $email
-            ]);
-            return;
-        }
-
-        Flight::render('auth/inscription', [
-            'erreur' => '',
-            'succes' => true,
-            'nom'    => '',
-            'email'  => ''
-        ]);
+        flash('success', 'Compte créé. Vous pouvez maintenant vous connecter.');
+        Flight::redirect('/connexion');
     }
 
     // ---------- CONNEXION ----------
 
     public static function afficherConnexion() {
         if (Garde::estConnecte()) {
-            Flight::redirect('/dashboard');
+            Flight::redirect(chemin_accueil());
             return;
         }
 
-        Flight::render('auth/connexion', ['erreur' => '', 'email' => '']);
+        afficher('auth/connexion', 'Connexion', ['erreur' => '', 'email' => '']);
     }
 
     public static function traiterConnexion() {
         if (Garde::estConnecte()) {
-            Flight::redirect('/dashboard');
+            Flight::redirect(chemin_accueil());
             return;
         }
 
@@ -81,34 +61,27 @@ class AuthController {
         $email = strtolower(trim((string) ($req->data->email ?? '')));
         $mdp = (string) ($req->data->mot_de_passe ?? '');
 
-        if ($email === '' || $mdp === '') {
-            Flight::render('auth/connexion', [
-                'erreur' => 'Veuillez remplir tous les champs.',
-                'email'  => $email
-            ]);
-            return;
-        }
+        $resultat = self::service()->connecter($email, $mdp);
 
-        $repo = new UserRepository(Flight::db());
-        $service = new UserService($repo);
-        $user = $service->connecter($email, $mdp);
-
-        if ($user) {
+        if (isset($resultat['user'])) {
+            $user = $resultat['user'];
             if (session_status() === PHP_SESSION_ACTIVE) {
                 session_regenerate_id(true);
             }
             $_SESSION['user'] = [
                 'id'      => (int) $user['id_utilisateur'],
-                'nom'     => $user['nom'],
+                'nom'     => trim($user['prenom'] . ' ' . $user['nom']),
                 'email'   => $user['email'],
                 'id_role' => (int) $user['id_role']
             ];
-            Flight::redirect('/dashboard');
+            $_SESSION['derniere_activite'] = time();
+            flash('success', 'Bienvenue ' . $_SESSION['user']['nom'] . ' !');
+            Flight::redirect(chemin_accueil());
             return;
         }
 
-        Flight::render('auth/connexion', [
-            'erreur' => 'Email ou mot de passe incorrect.',
+        afficher('auth/connexion', 'Connexion', [
+            'erreur' => $resultat['erreur'],
             'email'  => $email
         ]);
     }
@@ -136,22 +109,5 @@ class AuthController {
         }
 
         Flight::redirect('/connexion');
-    }
-
-    // ---------- PAGES PROTÉGÉES ----------
-
-    public static function afficherDashboard() {
-        Garde::exigerConnexion();
-
-        Flight::render('auth/dashboard', [
-            'nom'     => $_SESSION['user']['nom'],
-            'id_role' => (int) $_SESSION['user']['id_role']
-        ]);
-    }
-
-    public static function afficherAdmin() {
-        Garde::exigerRole(1);
-
-        Flight::render('auth/admin', ['nom' => $_SESSION['user']['nom']]);
     }
 }

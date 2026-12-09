@@ -1,10 +1,14 @@
 <?php
+// Petites fonctions utiles pour les contrôleurs et les vues
+
+// Protège l'affichage (évite l'injection de HTML/JS)
 if (!function_exists('e')) {
     function e($valeur) {
         return htmlspecialchars((string)$valeur, ENT_QUOTES, 'UTF-8');
     }
 }
 
+// Construit un lien correct même si le projet est dans un sous-dossier (ex: /Projet_Gestiontissu)
 if (!function_exists('url')) {
     function url($chemin) {
         $base = Flight::get('flight.base_url');
@@ -16,11 +20,13 @@ if (!function_exists('url')) {
     }
 }
 
+// ---------- Utilisateur connecté ----------
 
 function utilisateur_id() {
     return (int)($_SESSION['user']['id'] ?? 0);
 }
 
+// Rôles : 1 = Administrateur, 2 = Gestionnaire, 3 = Utilisateur (le Visiteur n'est pas connecté)
 const ROLE_ADMIN = 1;
 const ROLE_GESTIONNAIRE = 2;
 const ROLE_UTILISATEUR = 3;
@@ -30,10 +36,12 @@ function role_actuel() {
     return (int)($_SESSION['user']['id_role'] ?? 0);
 }
 
+// Administrateur uniquement (comptes, rôles, corbeille)
 function est_admin() {
     return role_actuel() === ROLE_ADMIN;
 }
 
+// Gestionnaire OU administrateur (tissus, statuts, tableau de bord, toutes les commandes)
 function est_gestionnaire() {
     return in_array(role_actuel(), [ROLE_ADMIN, ROLE_GESTIONNAIRE], true);
 }
@@ -42,22 +50,27 @@ function libelle_role($idRole) {
     return ROLES[(int)$idRole] ?? 'Inconnu';
 }
 
+// Page d'accueil selon le rôle : l'utilisateur n'a pas de tableau de bord
 function chemin_accueil() {
     return est_gestionnaire() ? '/dashboard' : '/commandes';
 }
 
+// ---------- Rendu d'une page dans le layout ----------
 
+// $ariane : fil d'Ariane, ex. ['Clients' => '/clients', 'Détail' => null]
 function afficher($vue, $titre, $donnees = [], $ariane = []) {
     Flight::render($vue, $donnees, 'contenu');
     Flight::render('layout', ['titre' => $titre, 'ariane' => $ariane]);
 }
 
+// Page d'erreur avec le bon code HTTP (403, 404, 500)
 function page_erreur($code) {
     $titres = [403 => 'Accès refusé', 404 => 'Page introuvable', 500 => 'Erreur'];
     Flight::response()->status($code);
     afficher((string)$code, $titres[$code] ?? 'Erreur');
 }
 
+// ---------- Messages de retour (affichés une seule fois après une redirection) ----------
 
 function flash($type, $message) {
     $_SESSION['flash'][] = ['type' => $type, 'message' => $message];
@@ -69,11 +82,14 @@ function lire_flash() {
     return $messages;
 }
 
+// ---------- Retour vers une liste avec ses filtres ----------
 
+// Mémorise l'adresse complète d'une liste (tri, recherche, page) ...
 function memoriser_liste($cle) {
     $_SESSION['listes'][$cle] = Flight::request()->url;
 }
 
+// ... pour que le bouton « Retour » y ramène sans perdre les filtres
 function url_liste($cle, $defaut) {
     if (!empty($_SESSION['listes'][$cle])) {
         $base = rtrim((string)Flight::get('flight.base_url'), '/');
@@ -83,20 +99,24 @@ function url_liste($cle, $defaut) {
     return url($defaut);
 }
 
+// Redirige vers la liste mémorisée (avec ses filtres)
 function rediriger_liste($cle, $defaut) {
     Flight::redirect($_SESSION['listes'][$cle] ?? $defaut);
 }
 
+// ---------- Formulaires ----------
 
 function classe_invalide($erreurs, $champ) {
     return isset($erreurs[$champ]) ? 'is-invalid' : '';
 }
 
+// Message d'erreur affiché juste sous le champ concerné
 function erreur_champ($erreurs, $champ) {
     if (!isset($erreurs[$champ])) return '';
     return '<div class="invalid-feedback d-block" id="err-' . e($champ) . '">⚠ ' . e($erreurs[$champ]) . '</div>';
 }
 
+// ---------- Formats d'affichage ----------
 
 function format_ar($montant) {
     return number_format((float)$montant, 0, ',', ' ') . ' Ar';
@@ -114,6 +134,7 @@ function format_date($date, $avecHeure = true) {
     return $avecHeure ? date('d/m/Y H:i', $t) : date('d/m/Y', $t);
 }
 
+// ---------- Statuts de commande ----------
 
 const STATUTS = [
     'brouillon' => ['Brouillon', 't-draft', '✎'],
@@ -122,11 +143,13 @@ const STATUTS = [
     'annulee'   => ['Annulée',   't-cancel', '✕'],
 ];
 
+// Badge avec texte + icône (pas seulement une couleur)
 function badge_statut($statut) {
     [$libelle, $classe, $icone] = STATUTS[$statut] ?? [$statut, '', ''];
     return '<span class="tag ' . $classe . '"><span aria-hidden="true">' . $icone . '</span> ' . e($libelle) . '</span>';
 }
 
+// ---------- Échantillon de tissu (motif CSS selon la couleur) ----------
 
 function motif_tissu($hex, $id) {
     $hex = preg_match('/^#[0-9a-fA-F]{6}$/', (string)$hex) ? $hex : '#9aa3b5';
@@ -140,6 +163,7 @@ function motif_tissu($hex, $id) {
     return $motifs[(int)$id % count($motifs)];
 }
 
+// ---------- État « liste vide » avec consigne ----------
 
 function etat_vide($titre, $texte, $lien = null, $libelleLien = '+ Ajouter') {
     $html = '<div class="empty"><div class="sw" aria-hidden="true"></div>'
@@ -150,6 +174,7 @@ function etat_vide($titre, $texte, $lien = null, $libelleLien = '+ Ajouter') {
     return $html . '</div>';
 }
 
+// ---------- Tri par colonne (en-tête cliquable, conserve les autres filtres) ----------
 
 function lien_liste($chemin, array $filtres, array $modif = []) {
     $p = array_merge($filtres, $modif);
@@ -166,6 +191,7 @@ function th_tri($chemin, array $f, $colonne, $libelle, $classe = '') {
          . e($libelle) . $fleche . '</a></th>';
 }
 
+// Pagination réutilisable
 function pagination($chemin, array $f, $page, $nbPages) {
     if ($nbPages <= 1) return '';
     $html = '<nav aria-label="Pagination"><ul class="pagination justify-content-center flex-wrap mt-3">';

@@ -1,52 +1,41 @@
-<?php
-$baseUrl = rtrim((string) Flight::get('flight.base_url'), '/');
-$erreur = $erreur ?? '';
-$succes = $succes ?? false;
-$nom = $nom ?? '';
-$email = $email ?? '';
-?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Inscription</title>
-    <link rel="stylesheet" href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>/public/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-</head>
-<body class="bg-light">
-    <div class="container mt-5" style="max-width: 450px;">
-        <div class="card">
-            <div class="card-header text-center"><h4>Inscription</h4></div>
-            <div class="card-body">
+<div class="panel panel-pad">
+  <h2 class="h4 mb-3">Créer un compte</h2>
 
-                <?php if ($succes): ?>
-                    <div class="alert alert-success">Compte créé &#9989; <a href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>/connexion">Se connecter</a></div>
-                <?php endif; ?>
+  <?php if ($erreurs): ?>
+    <div class="alert-box" role="alert"><span aria-hidden="true">⚠</span> Le compte n'a pas été créé : corrigez les champs signalés.</div>
+  <?php endif; ?>
 
-                <?php if ($erreur !== ''): ?>
-                    <div class="alert alert-danger"><?= htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8') ?></div>
-                <?php endif; ?>
-
-                <form method="post" action="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>/inscription">
-                    <div class="mb-3">
-                        <label for="nom" class="form-label">Nom</label>
-                        <input id="nom" type="text" name="nom" class="form-control" value="<?= htmlspecialchars($nom, ENT_QUOTES, 'UTF-8') ?>" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="email" class="form-label">Email</label>
-                        <input id="email" type="email" name="email" class="form-control" value="<?= htmlspecialchars($email, ENT_QUOTES, 'UTF-8') ?>" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="mot_de_passe" class="form-label">Mot de passe</label>
-                        <input id="mot_de_passe" type="password" name="mot_de_passe" class="form-control" minlength="6" required>
-                        <div class="form-text">Minimum 6 caractères.</div>
-                    </div>
-                    <button type="submit" class="btn btn-primary w-100">Créer le compte</button>
-                </form>
-
-                <p class="text-center mt-3"><a href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>/connexion">Déjà un compte ? Se connecter</a></p>
-            </div>
-        </div>
+  <form method="post" action="<?= url('/inscription') ?>" novalidate>
+    <div class="row g-2">
+      <div class="col-sm-6 mb-3">
+        <label for="nom" class="form-label">Nom *</label>
+        <input id="nom" name="nom" class="form-control <?= classe_invalide($erreurs, 'nom') ?>" value="<?= e($valeurs['nom']) ?>" required maxlength="50" aria-describedby="err-nom">
+        <?= erreur_champ($erreurs, 'nom') ?>
+      </div>
+      <div class="col-sm-6 mb-3">
+        <label for="prenom" class="form-label">Prénom</label>
+        <input id="prenom" name="prenom" class="form-control <?= classe_invalide($erreurs, 'prenom') ?>" value="<?= e($valeurs['prenom']) ?>" maxlength="50">
+        <?= erreur_champ($erreurs, 'prenom') ?>
+      </div>
     </div>
-</body>
-</html>
+    <div class="mb-3">
+      <label for="email" class="form-label">Adresse e-mail *</label>
+      <input id="email" type="email" name="email" class="form-control <?= classe_invalide($erreurs, 'email') ?>" value="<?= e($valeurs['email']) ?>" required autocomplete="username">
+      <?= erreur_champ($erreurs, 'email') ?>
+    </div>
+    <div class="mb-3">
+      <label for="mot_de_passe" class="form-label">Mot de passe *</label>
+      <input id="mot_de_passe" type="password" name="mot_de_passe" class="form-control <?= classe_invalide($erreurs, 'mot_de_passe') ?>" minlength="8" required autocomplete="new-password">
+      <div class="form-text">8 caractères minimum, avec au moins une lettre et un chiffre.</div>
+      <?= erreur_champ($erreurs, 'mot_de_passe') ?>
+    </div>
+    <div class="mb-3">
+      <label for="confirmation" class="form-label">Confirmer le mot de passe *</label>
+      <input id="confirmation" type="password" name="confirmation" class="form-control <?= classe_invalide($erreurs, 'confirmation') ?>" minlength="8" required autocomplete="new-password">
+      <?= erreur_champ($erreurs, 'confirmation') ?>
+    </div>
+    <button type="submit" class="btn btn-primary w-100" data-loading="Création du compte…">Créer le compte</button>
+  </form>
+
+  <p class="text-center mt-3 mb-0"><a href="<?= url('/connexion') ?>">Déjà un compte ? Se connecter</a></p>
+</div>
