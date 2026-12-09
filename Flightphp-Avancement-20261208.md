@@ -125,8 +125,8 @@
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [4127] Champ `deleted_at` présent sur les entités concernées
+- [4127] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
 - [ ] Les listes et les recherches ignorent les lignes supprimées
 - [ ] Suppression définitive réservée à l'administrateur
 - [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
