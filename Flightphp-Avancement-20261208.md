@@ -8,12 +8,12 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | kolyy-dv |
+| Membre 1 (user git) | kolyy-dv|
 | ETU 1 (numéro étudiant du membre 1) | 4127 |
-| Membre 2 (user git) | harenasoa |
+| Membre 2 (user git) | Harenasoa |
 | ETU 2 (numéro étudiant du membre 2) | 4192 |
-| Contexte choisi (gargote, papeterie, autre) | vente tissus |
-| Nom du projet | Tisstrack |
+| Contexte choisi (gargote, papeterie, autre) | Gestion de tissu |
+| Nom du projet | TissTrack|
 | Adresse du dépôt Git | https://github.com/Harenasoa/Projet_Gestiontissu.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
@@ -22,30 +22,30 @@
 
 ## Prérequis : niveau 1 validé
 
-- [Terminé] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
-- [Terminé] Les rôles et la protection des routes fonctionnent
-- [Terminé] Les clients : liste, détail, création, modification et suppression avec confirmation
-- [Terminé] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
-- [En cours] Le `README` permet de lancer le projet
+- [x] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
+- [x] Les rôles et la protection des routes fonctionnent
+- [x] Les clients : liste, détail, création, modification et suppression avec confirmation
+- [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
+- [ ] Le `README` permet de lancer le projet
 
 **Points du niveau 1 encore fragiles à corriger avant de continuer :** …
-Combiner l'authentification et la liste des clients dans un seul projet en reglant les conflicts
+
 ---
 
 ## Vue d'ensemble
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | À faire | … |
-| 2 | Commandes et lignes de commande | À faire | … |
-| 3 | Tri, recherche et filtres | À faire | … |
-| 4 | Formulaires complets | À faire | … |
-| 5 | Suppression logique et suppression définitive | À faire | … |
-| 6 | Tableau de bord | À faire | … |
-| 7 | Profil et paramètres | À faire | … |
-| 8 | Navigation et retours à l'utilisateur | À faire | … |
-| 9 | Design finalisé | À faire | … |
-| 10 | Jalon final et démonstration | À faire | … |
+| 1 | Produits et catégories | À faire |12-08-26|
+| 2 | Commandes et lignes de commande | À faire | 12-08-26 |
+| 3 | Tri, recherche et filtres | À faire | 12-08-26 |
+| 4 | Formulaires complets | À faire | 12-08-26 |
+| 5 | Suppression logique et suppression définitive | À faire | 12-08-26 |
+| 6 | Tableau de bord | À faire |  12-09-26|
+| 7 | Profil et paramètres | À faire | 12-09-26 |
+| 8 | Navigation et retours à l'utilisateur | À faire | 12-08-26 |
+| 9 | Design finalisé | À faire |  |
+| 10 | Jalon final et démonstration | À faire | |
 
 ---
 
@@ -53,11 +53,11 @@ Combiner l'authentification et la liste des clients dans un seul projet en regla
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Category` et `Product` ajoutées au schéma | [x] | 07-12-26 | 4127 |
-| Liste des produits avec leur catégorie | [x] | 07-12-26 | 4127 |
-| Détail d'un produit | [x] | 07-12-26 | 4127 |
-| Création et modification d'un produit (prix, stock, catégorie) | [x] | 07-12-26 | 4127 |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | 07-12-26 | 4127 |
+| Tables `Category` et `Product` ajoutées au schéma | [x] | 12-08-26| 4127 |
+| Liste des produits avec leur catégorie | [x] | 12-08-26 | 4127  |
+| Détail d'un produit | [x] | 12-08-26 | 4127 |
+| Création et modification d'un produit (prix, stock, catégorie) | [x] |  12-08-26 | 4127|
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 12-08-26| 4127 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
@@ -69,14 +69,14 @@ Combiner l'authentification et la liste des clients dans un seul projet en regla
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | … | … |
-| Création d'une commande avec plusieurs lignes | [ ] | … | … |
-| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 07-08-26 | 4127 |
+| Création d'une commande avec plusieurs lignes | [x] | 12-08-26 | 4192|
+| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 12-08-26| 4192 |
+| Total de la commande recalculé à chaque modification des lignes | [x] | 12-08-26 | 4192 |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 12-08-26 | 4192 |
+| Liste et détail d'une commande avec le client et les lignes | [x] | 12-08-26 | 4192 |
+| Un utilisateur ne modifie que ses propres commandes | [x] | 12-09-26 | 4192 |
+| Annulation d'une commande par le gestionnaire | [x] | 12-09-26 | 4192|
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
@@ -92,11 +92,11 @@ Combiner l'authentification et la liste des clients dans un seul projet en regla
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 07-12-26 | 4127 |
-| Recherche textuelle avec délai de déclenchement | [x] | 07-12-26 | 4127|
-| Filtres (statut, date, catégorie) | [ ] | 07-12-26 | 4127 |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [x] | 07-12-26 | 4127 |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 12-08-26| 4127 |
+| Recherche textuelle avec délai de déclenchement | [x] |12-08-26 | 4127 |
+| Filtres (statut, date, catégorie) | [x] | 12-09-26| 4127 |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 12-09-26 | 4127 |
+| Message clair quand aucun résultat ne correspond | [x] | 12-09-26 | 4127 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
@@ -108,15 +108,18 @@ Combiner l'authentification et la liste des clients dans un seul projet en regla
 
 ## Étape 4 : Formulaires complets
 
-- [ ] Message d'erreur affiché près du champ concerné
-- [ ] Saisie conservée après une erreur
-- [ ] Protection contre le double envoi (bouton désactivé ou jeton)
-- [ ] Validation côté serveur au moins aussi stricte que côté client
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [x] Message d'erreur affiché près du champ concerné
+- [x] Saisie conservée après une erreur
+- [x] Protection contre le double envoi (bouton désactivé ou jeton)
+- [x] Validation côté serveur au moins aussi stricte que côté client
+- [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
-| … | … | … |
+| Inscription  |  mot de passe ≥ 8 caractères avec une lettre et un chiffre ; confirmation identique|  La confirmation ne correspond pas au mot de passe,Le mot de passe doit contenir au moins une lettre et un chiffre.|
+| Connexion  | E-mail et mot de passe remplis|   Email ou mot de passe incorrect|
+| Client  |Nom obligatoire,prénom ≥ 2 si rempli,téléphone(8 a 15 chiffres)|  nom obligatoire,   Le téléphone doit contenir entre 8 et 15 chiffres.|
+
 
 ---
 
