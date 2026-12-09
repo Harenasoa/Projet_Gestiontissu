@@ -1,8 +1,10 @@
 <?php
+// Lecture : tous les utilisateurs connectés. Écriture : administrateur (gestionnaire) uniquement.
 class ProduitController {
 
     const PAR_PAGE = 12;
 
+    // Tri proposé dans la liste déroulante : [colonne, sens, libellé]
     const ORDRES = [
         'recent'     => ['id_produit', 'desc', 'Plus récents'],
         'nom'        => ['nom', 'asc', 'Nom (A → Z)'],
@@ -56,7 +58,7 @@ class ProduitController {
         }
         afficher('produits/show', $p['nom'], [
             'produit' => $p,
-            'ventes'  => est_gestionnaire() ? ProduitRepository::ventes($id) : [],
+            'ventes'  => est_admin() ? ProduitRepository::ventes($id) : [],
             'retour'  => url_liste('produits', '/produits'),
         ], ['Tissus' => url_liste('produits', '/produits'), $p['nom'] => null]);
     }
@@ -80,7 +82,7 @@ class ProduitController {
     }
 
     public static function create() {
-        Garde::exigerRole([ROLE_ADMIN, ROLE_GESTIONNAIRE]);
+        Garde::exigerRole(1);
 
         self::formulaire(
             'Nouveau tissu',
@@ -95,7 +97,7 @@ class ProduitController {
     }
 
     public static function store() {
-        Garde::exigerRole([ROLE_ADMIN, ROLE_GESTIONNAIRE]);
+        Garde::exigerRole(1);
 
         [$v, $e] = ProduitValidator::valider();
 
@@ -111,7 +113,7 @@ class ProduitController {
     }
 
     public static function edit($id) {
-        Garde::exigerRole([ROLE_ADMIN, ROLE_GESTIONNAIRE]);
+        Garde::exigerRole(1);
 
         $p = ProduitRepository::trouver($id);
         if (!$p) {
@@ -123,7 +125,7 @@ class ProduitController {
     }
 
     public static function update($id) {
-        Garde::exigerRole([ROLE_ADMIN, ROLE_GESTIONNAIRE]);
+        Garde::exigerRole(1);
 
         if (!ProduitRepository::trouver($id)) {
             self::page404();
@@ -143,8 +145,9 @@ class ProduitController {
         Flight::redirect('/produits/' . $id);
     }
 
+    // Suppression logique. Bloquée si le tissu est dans une commande en cours.
     public static function delete($id) {
-        Garde::exigerRole([ROLE_ADMIN, ROLE_GESTIONNAIRE]);
+        Garde::exigerRole(1);
 
         $p = ProduitRepository::trouver($id);
         if (!$p) {

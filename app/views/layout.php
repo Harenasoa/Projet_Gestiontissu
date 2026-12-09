@@ -24,26 +24,21 @@ $actif = function ($prefixe) use ($chemin) {
 <?php if ($connecte): ?>
 <div class="app">
   <nav class="side" aria-label="Navigation principale">
-    <a class="brand" href="<?= url(chemin_accueil()) ?>"><span class="logo" aria-hidden="true"></span>Tisstrack</a>
-    <?php if (est_gestionnaire()): ?>
-      <a href="<?= url('/dashboard') ?>"<?= $actif('/dashboard') ?>><span class="dot" aria-hidden="true"></span>Tableau de bord</a>
-    <?php endif; ?>
+    <a class="brand" href="<?= url('/dashboard') ?>"><span class="logo" aria-hidden="true"></span>Tisstrack</a>
+    <a href="<?= url('/dashboard') ?>"<?= $actif('/dashboard') ?>><span class="dot" aria-hidden="true"></span>Tableau de bord</a>
     <a href="<?= url('/commandes') ?>"<?= $actif('/commandes') ?>><span class="dot" aria-hidden="true"></span>Commandes</a>
     <a href="<?= url('/clients') ?>"<?= $actif('/clients') ?>><span class="dot" aria-hidden="true"></span>Clients</a>
     <a href="<?= url('/produits') ?>"<?= $actif('/produits') ?>><span class="dot" aria-hidden="true"></span>Tissus</a>
-    <?php if (est_gestionnaire()): ?>
-      <span class="side-title">Gestion</span>
-      <a href="<?= url('/categories') ?>"<?= $actif('/categories') ?>><span class="dot" aria-hidden="true"></span>Catégories</a>
-    <?php endif; ?>
     <?php if (est_admin()): ?>
       <span class="side-title">Administration</span>
-      <a href="<?= url('/admin') ?>"<?= $actif('/admin') ?>><span class="dot" aria-hidden="true"></span>Comptes et rôles</a>
+      <a href="<?= url('/categories') ?>"<?= $actif('/categories') ?>><span class="dot" aria-hidden="true"></span>Catégories</a>
+      <a href="<?= url('/admin') ?>"<?= $actif('/admin') ?>><span class="dot" aria-hidden="true"></span>Utilisateurs</a>
       <a href="<?= url('/corbeille') ?>"<?= $actif('/corbeille') ?>><span class="dot" aria-hidden="true"></span>Corbeille</a>
     <?php endif; ?>
     <div class="side-user">
       <a href="<?= url('/profil') ?>"<?= $actif('/profil') ?>>
         <span class="avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($_SESSION['user']['nom'] ?? '?', 0, 1))) ?></span>
-        <span><?= e($_SESSION['user']['nom'] ?? '') ?><small><?= e(libelle_role(role_actuel())) ?></small></span>
+        <span><?= e($_SESSION['user']['nom'] ?? '') ?><small><?= est_admin() ? 'Administrateur' : 'Vendeur' ?></small></span>
       </a>
       <a href="<?= url('/deconnexion') ?>" class="logout">Déconnexion</a>
     </div>
@@ -53,7 +48,7 @@ $actif = function ($prefixe) use ($chemin) {
     <?php if ($ariane): ?>
       <nav aria-label="Fil d'Ariane">
         <ol class="crumbs">
-          <li><a href="<?= url(chemin_accueil()) ?>">Accueil</a></li>
+          <li><a href="<?= url('/dashboard') ?>">Accueil</a></li>
           <?php foreach ($ariane as $libelle => $lien): ?>
             <li><?php if ($lien): ?><a href="<?= e($lien) ?>"><?= e($libelle) ?></a><?php else: ?><span aria-current="page"><?= e($libelle) ?></span><?php endif; ?></li>
           <?php endforeach; ?>

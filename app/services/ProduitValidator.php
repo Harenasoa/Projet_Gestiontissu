@@ -2,11 +2,18 @@
 
 class ProduitValidator {
 
+    // Règles (côté serveur, toujours appliquées) :
+    //  nom         : obligatoire, 2 à 80 caractères
+    //  catégorie   : obligatoire, doit exister
+    //  prix        : nombre > 0 et <= 10 000 000 Ar
+    //  stock       : nombre >= 0 (mètres)
+    //  seuil       : nombre >= 0
+    //  couleur/matière : facultatives, doivent exister si choisies
     public static function valider() {
 
         $d = Flight::request()->data;
 
-    $v = [
+        $v = [
             'nom'            => trim((string)$d->nom),
             'description'    => trim((string)$d->description),
             'prix_unitaire'  => str_replace([' ', ','], ['', '.'], trim((string)$d->prix_unitaire)),
@@ -20,8 +27,7 @@ class ProduitValidator {
 
         $e = [];
 
-
-      if ($v['nom'] === '') {
+        if ($v['nom'] === '') {
             $e['nom'] = "Le nom est obligatoire.";
         } elseif (mb_strlen($v['nom']) < 2 || mb_strlen($v['nom']) > 80) {
             $e['nom'] = "Le nom doit contenir entre 2 et 80 caractères.";

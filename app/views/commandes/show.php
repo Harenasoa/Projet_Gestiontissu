@@ -1,4 +1,3 @@
-
 <?php
 $k = $commande;
 $id = (int)$k['id_commande'];

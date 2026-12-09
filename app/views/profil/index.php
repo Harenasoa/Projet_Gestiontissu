@@ -18,7 +18,7 @@ $input = function ($nom, $label, $type, $valeur, $erreurs, $attrs = '') {
       <?= $input('mot_de_passe_actuel', 'Mot de passe actuel (seulement si vous changez d\'e-mail)', 'password', '', $erreursInfos, 'autocomplete="current-password"') ?>
       <div class="mb-3">
         <span class="form-label d-block">Rôle</span>
-        <span class="tag t-new"><?= e(libelle_role($infos['role'])) ?></span>
+        <span class="tag t-new"><?= (int)$infos['role'] === 1 ? 'Administrateur' : 'Vendeur' ?></span>
         <div class="form-text">Le rôle ne se modifie pas ici : seul un administrateur peut le changer.</div>
       </div>
       <button type="submit" class="btn btn-primary">Enregistrer</button>

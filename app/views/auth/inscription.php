@@ -1,5 +1,5 @@
 <div class="panel panel-pad">
-  <h2 class="h4 mb-3">Créer un compte</h2>
+  <h2 class="h4 mb-3">Créer un compte vendeur</h2>
 
   <?php if ($erreurs): ?>
     <div class="alert-box" role="alert"><span aria-hidden="true">⚠</span> Le compte n'a pas été créé : corrigez les champs signalés.</div>

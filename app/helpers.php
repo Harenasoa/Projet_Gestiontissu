@@ -26,33 +26,8 @@ function utilisateur_id() {
     return (int)($_SESSION['user']['id'] ?? 0);
 }
 
-// Rôles : 1 = Administrateur, 2 = Gestionnaire, 3 = Utilisateur (le Visiteur n'est pas connecté)
-const ROLE_ADMIN = 1;
-const ROLE_GESTIONNAIRE = 2;
-const ROLE_UTILISATEUR = 3;
-const ROLES = [ROLE_ADMIN => 'Administrateur', ROLE_GESTIONNAIRE => 'Gestionnaire', ROLE_UTILISATEUR => 'Utilisateur'];
-
-function role_actuel() {
-    return (int)($_SESSION['user']['id_role'] ?? 0);
-}
-
-// Administrateur uniquement (comptes, rôles, corbeille)
 function est_admin() {
-    return role_actuel() === ROLE_ADMIN;
-}
-
-// Gestionnaire OU administrateur (tissus, statuts, tableau de bord, toutes les commandes)
-function est_gestionnaire() {
-    return in_array(role_actuel(), [ROLE_ADMIN, ROLE_GESTIONNAIRE], true);
-}
-
-function libelle_role($idRole) {
-    return ROLES[(int)$idRole] ?? 'Inconnu';
-}
-
-// Page d'accueil selon le rôle : l'utilisateur n'a pas de tableau de bord
-function chemin_accueil() {
-    return est_gestionnaire() ? '/dashboard' : '/commandes';
+    return (int)($_SESSION['user']['id_role'] ?? 0) === 1;
 }
 
 // ---------- Rendu d'une page dans le layout ----------

@@ -1,5 +1,9 @@
 RewriteEngine On
 
+# Interdit l'accès direct au code, à la base et aux dépendances
+RewriteRule ^(app|config|database|vendor|storage|docs|tests)(/|$) - [F,L]
+RewriteRule \.(md|sql|db|lock|json)$ - [F,L]
+
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 

@@ -43,9 +43,10 @@ class ClientController {
         $client = $repo->trouver($id);
         if (!$client) { self::page404(); return; }
 
+        // Un vendeur ne voit que SES commandes pour ce client
         self::afficher('clients/show', 'Client ' . $client['nom'], [
             'client'    => $client,
-            'commandes' => $repo->commandes($id, est_gestionnaire() ? null : utilisateur_id()),
+            'commandes' => $repo->commandes($id, est_admin() ? null : utilisateur_id()),
             'retour'    => url_liste('clients', '/clients'),
         ], ['Clients' => url_liste('clients', '/clients'), trim($client['nom'] . ' ' . $client['prenom']) => null]);
     }
@@ -118,8 +119,10 @@ class ClientController {
         Flight::redirect('/clients/' . $id);
     }
 
+    // Suppression logique, réservée à l'administrateur.
+    // Bloquée si le client a des commandes en cours (brouillon ou validée).
     public static function delete($id) {
-        Garde::exigerRole([ROLE_ADMIN, ROLE_GESTIONNAIRE]);
+        Garde::exigerRole(1);
         $repo = self::repo();
         $client = $repo->trouver($id);
         if (!$client) { self::page404(); return; }

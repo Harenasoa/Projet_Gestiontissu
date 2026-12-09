@@ -1,7 +1,7 @@
 <?php $bas = (float)$produit['quantite_stock'] <= (float)$produit['seuil_alerte']; ?>
 <div class="top">
   <h2><?= e($produit['nom']) ?></h2>
-  <?php if (est_gestionnaire()): ?>
+  <?php if (est_admin()): ?>
     <a href="<?= url('/produits/' . $produit['id_produit'] . '/modifier') ?>" class="btn btn-primary">Modifier</a>
   <?php endif; ?>
 </div>
@@ -19,7 +19,7 @@
     </dl>
     <div class="form-actions mt-3">
       <a href="<?= e($retour) ?>" class="btn btn-outline-secondary">← Retour aux tissus</a>
-      <?php if (est_gestionnaire()): ?>
+      <?php if (est_admin()): ?>
         <form method="post" action="<?= url('/produits/' . $produit['id_produit'] . '/supprimer') ?>"
               data-confirm="Placer « <?= e($produit['nom']) ?> » dans la corbeille ?">
           <button type="submit" class="btn btn-outline-danger" data-loading="Suppression…">Supprimer</button>
@@ -32,7 +32,7 @@
   </div>
 </div>
 
-<?php if (est_gestionnaire()): ?>
+<?php if (est_admin()): ?>
   <h3 class="h5 mt-4">Dernières ventes</h3>
   <div class="panel">
     <?php if (!$ventes): ?>

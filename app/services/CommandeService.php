@@ -90,7 +90,7 @@ class CommandeService {
         return null;
     }
 
-    
+    // ---------- Opérations (chacune dans une transaction) ----------
 
     public function creer($idClient, array $lignes, $idUser) {
         $this->db->beginTransaction();
@@ -107,7 +107,7 @@ class CommandeService {
         }
     }
 
-
+    // Renvoie null si tout va bien, sinon un message d'erreur lisible
     public function changerStatut(array $commande, $nouveau) {
         if (!isset(self::actionsPossibles($commande)[$nouveau])) {
             return "Ce changement de statut n'est pas autorisé.";
@@ -140,7 +140,7 @@ class CommandeService {
                 }
             }
 
-            
+            // Annuler une commande validée remet les mètres en stock
             if ($nouveau === 'annulee' && $commande['statut'] === 'validee') {
                 foreach ($lignes as $l) {
                     $this->db->prepare("UPDATE Produit SET quantite_stock = quantite_stock + ? WHERE id_produit = ?")
