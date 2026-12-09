@@ -31,7 +31,7 @@ Flight::map('error', function (Throwable $ex) {
 
 // ---------- Accueil ----------
 Flight::route('GET /', function () {
-    Flight::redirect(Garde::estConnecte() ? chemin_accueil() : '/connexion');
+    Flight::redirect(Garde::estConnecte() ? '/dashboard' : '/connexion');
 });
 
 // ---------- Authentification ----------
@@ -41,7 +41,7 @@ Flight::route('GET /connexion', ['AuthController', 'afficherConnexion']);
 Flight::route('POST /connexion', ['AuthController', 'traiterConnexion']);
 Flight::route('GET /deconnexion', ['AuthController', 'deconnecter']);
 
-// ---------- Tableau de bord (gestionnaire et administrateur) ----------
+// ---------- Tableau de bord ----------
 Flight::route('GET /dashboard', ['DashboardController', 'index']);
 
 // ---------- Clients ----------

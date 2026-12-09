@@ -13,7 +13,7 @@ $abrege = function ($v) { return $v >= 1000000 ? round($v / 1000000, 1) . ' M' :
 <div class="top">
   <div>
     <h2>Bonjour <?= e($_SESSION['user']['nom']) ?></h2>
-    <p class="muted mb-0">Vue de toute la boutique. Chiffres calculés le <?= e($genereLe) ?>.</p>
+    <p class="muted mb-0"><?= est_admin() ? 'Vue de toute la boutique.' : 'Vos ventes uniquement.' ?> Chiffres calculés le <?= e($genereLe) ?>.</p>
   </div>
   <a href="<?= url('/commandes/nouvelle') ?>" class="btn btn-primary">+ Nouvelle commande</a>
 </div>

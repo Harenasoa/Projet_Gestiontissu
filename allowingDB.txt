@@ -1,0 +1,6 @@
+ps aux | grep '[h]ttpd'
+grep -E '^[[:space:]]*(User|Group)' /opt/lampp/etc/httpd.conf
+sudo chown -R itu:daemon /opt/lampp/htdocs/s5/Tisstrack/database
+sudo find /opt/lampp/htdocs/s5/Tisstrack/database -type d -exec chmod 2775 {} \;
+sudo find /opt/lampp/htdocs/s5/Tisstrack/database -type f -exec chmod 664 {} \;
+nano /opt/lampp/htdocs/s5/Tisstrack/config/database.php

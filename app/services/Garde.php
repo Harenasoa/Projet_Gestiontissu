@@ -29,7 +29,7 @@ class Garde {
         }
     }
 
-    // Bloque si l'utilisateur n'a pas le bon rôle (1 = Administrateur, 2 = Gestionnaire, 3 = Utilisateur)
+    // Bloque si l'utilisateur n'a pas le bon rôle (1 = Administrateur, 2 = Vendeur)
     public static function exigerRole($rolesAutorises) {
         self::exigerConnexion();
 

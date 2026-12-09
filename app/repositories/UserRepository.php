@@ -12,9 +12,9 @@ class UserRepository {
         return (bool) $requete->fetchColumn();
     }
 
-    // Le rôle est forcé à 3 (Utilisateur) : il ne vient jamais du formulaire
+    // Le rôle est forcé à 2 (Vendeur) : il ne vient jamais du formulaire
     public function creer($nom, $email, $hash, $prenom = null) {
-        $requete = $this->pdo->prepare("INSERT INTO Utilisateur (nom, prenom, email, mot_de_passe, id_role) VALUES (?, ?, ?, ?, 3)");
+        $requete = $this->pdo->prepare("INSERT INTO Utilisateur (nom, prenom, email, mot_de_passe, id_role) VALUES (?, ?, ?, ?, 2)");
         $requete->execute([$nom, $prenom, $email, $hash]);
         return (int) $this->pdo->lastInsertId();
     }

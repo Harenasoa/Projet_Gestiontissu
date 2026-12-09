@@ -1,32 +1,31 @@
 <?php
-// Comptes, rôles et corbeille : administrateur uniquement.
-// Catégories : gestionnaire ou administrateur (elles vont avec la gestion des tissus).
-// Le rôle est vérifié côté serveur au début de chaque méthode.
+// Toutes les actions de ce contrôleur sont réservées à l'administrateur (rôle 1),
+// vérifié côté serveur au début de chaque méthode.
 class AdminController {
 
     // ---------- Utilisateurs et rôles ----------
 
     public static function utilisateurs() {
-        Garde::exigerRole(ROLE_ADMIN);
+        Garde::exigerRole(1);
         afficher('admin/utilisateurs', 'Utilisateurs', [
             'utilisateurs' => (new UserRepository(Flight::db()))->lister(),
         ], ['Utilisateurs' => null]);
     }
 
     public static function changerRole($id) {
-        Garde::exigerRole(ROLE_ADMIN);
+        Garde::exigerRole(1);
         $repo = new UserRepository(Flight::db());
         $u = $repo->trouver($id);
         if (!$u) { page_erreur(404); return; }
 
         $role = (int)Flight::request()->data->id_role;
-        if (!isset(ROLES[$role])) {
+        if (!in_array($role, [1, 2], true)) {
             flash('danger', 'Rôle inconnu.');
         } elseif ((int)$id === utilisateur_id()) {
             flash('danger', 'Vous ne pouvez pas changer votre propre rôle (risque de perdre l\'accès administrateur).');
         } else {
             $repo->changerRole($id, $role);
-            flash('success', "{$u['nom']} est maintenant " . libelle_role($role) . '.');
+            flash('success', "Rôle de {$u['nom']} mis à jour.");
         }
         Flight::redirect('/admin');
     }
@@ -34,7 +33,7 @@ class AdminController {
     // ---------- Catégories ----------
 
     public static function categories() {
-        Garde::exigerRole([ROLE_ADMIN, ROLE_GESTIONNAIRE]);
+        Garde::exigerRole(1);
         self::pageCategories();
     }
 
@@ -63,7 +62,7 @@ class AdminController {
     }
 
     public static function ajouterCategorie() {
-        Garde::exigerRole([ROLE_ADMIN, ROLE_GESTIONNAIRE]);
+        Garde::exigerRole(1);
         [$v, $e] = self::validerCategorie();
         if ($e) {
             flash('danger', 'Catégorie non ajoutée : corrigez les champs signalés.');
@@ -76,7 +75,7 @@ class AdminController {
     }
 
     public static function modifierCategorie($id) {
-        Garde::exigerRole([ROLE_ADMIN, ROLE_GESTIONNAIRE]);
+        Garde::exigerRole(1);
         $repo = new CategorieRepository(Flight::db());
         if (!$repo->trouver($id)) { page_erreur(404); return; }
         [$v, $e] = self::validerCategorie($id);
@@ -92,7 +91,7 @@ class AdminController {
 
     // Blocage : une catégorie utilisée par des tissus ne peut pas être supprimée
     public static function supprimerCategorie($id) {
-        Garde::exigerRole([ROLE_ADMIN, ROLE_GESTIONNAIRE]);
+        Garde::exigerRole(1);
         $repo = new CategorieRepository(Flight::db());
         $c = $repo->trouver($id);
         if (!$c) { page_erreur(404); return; }
@@ -109,7 +108,7 @@ class AdminController {
     // ---------- Corbeille (suppression logique / définitive) ----------
 
     public static function corbeille() {
-        Garde::exigerRole(ROLE_ADMIN);
+        Garde::exigerRole(1);
         afficher('admin/corbeille', 'Corbeille', [
             'clients'   => (new ClientRepository(Flight::db()))->corbeille(),
             'produits'  => ProduitRepository::corbeille(),
@@ -118,7 +117,7 @@ class AdminController {
     }
 
     public static function restaurer($type, $id) {
-        Garde::exigerRole(ROLE_ADMIN);
+        Garde::exigerRole(1);
         switch ($type) {
             case 'client':   (new ClientRepository(Flight::db()))->restaurer($id); break;
             case 'produit':  ProduitRepository::restaurer($id); break;
@@ -134,7 +133,7 @@ class AdminController {
     //  - commande -> ses lignes sont supprimées avec elle (CASCADE), le stock n'est pas touché
     //    (seules les commandes brouillon ou annulées peuvent être dans la corbeille)
     public static function supprimerDefinitivement($type, $id) {
-        Garde::exigerRole(ROLE_ADMIN);
+        Garde::exigerRole(1);
 
         if ($type === 'client') {
             $repo = new ClientRepository(Flight::db());

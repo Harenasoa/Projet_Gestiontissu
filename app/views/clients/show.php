@@ -9,7 +9,7 @@
 
 <div class="cols">
   <div class="panel">
-    <div class="panel-pad pb-2"><h3 class="h5 mb-0">Commandes <?= est_gestionnaire() ? '' : '(les vôtres)' ?></h3></div>
+    <div class="panel-pad pb-2"><h3 class="h5 mb-0">Commandes <?= est_admin() ? '' : '(les vôtres)' ?></h3></div>
     <?php if (!$commandes): ?>
       <?= etat_vide('Aucune commande', 'Ce client n\'a encore passé aucune commande.', url('/commandes/nouvelle?client=' . $client['id_client']), '+ Créer sa première commande') ?>
     <?php else: ?>
@@ -39,7 +39,7 @@
     </dl>
     <div class="form-actions mt-3">
       <a href="<?= e($retour) ?>" class="btn btn-outline-secondary">← Retour à la liste</a>
-      <?php if (est_gestionnaire()): ?>
+      <?php if (est_admin()): ?>
         <form method="post" action="<?= url('/clients/' . $client['id_client'] . '/supprimer') ?>"
               data-confirm="Placer « <?= e($nomComplet) ?> » dans la corbeille ? Ses commandes passées seront conservées.">
           <button type="submit" class="btn btn-outline-danger" data-loading="Suppression…">Supprimer</button>

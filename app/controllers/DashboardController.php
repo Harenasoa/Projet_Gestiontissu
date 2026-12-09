@@ -14,13 +14,13 @@ class DashboardController {
     ];
 
     public static function index() {
-        Garde::exigerRole([ROLE_ADMIN, ROLE_GESTIONNAIRE]);
+        Garde::exigerConnexion();
         $q = Flight::request()->query;
         $periode = isset(self::PERIODES[(string)$q->periode]) ? (string)$q->periode : '30j';
         [$du, $au] = self::bornes($periode, (string)$q->du, (string)$q->au);
 
         $repo = new CommandeRepository(Flight::db());
-        $vendeur = null;   // gestionnaire et administrateur voient toute la boutique
+        $vendeur = est_admin() ? null : utilisateur_id();
         $aujourdhui = date('Y-m-d');
 
         // Les trois filtres ci-dessous sont aussi ceux des liens vers /commandes

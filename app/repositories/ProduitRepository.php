@@ -10,6 +10,7 @@ class ProduitRepository {
         'quantite_stock' => 'p.quantite_stock',
     ];
 
+    // Colonnes lues à chaque fois (une seule requête avec jointures)
     const SELECT = "SELECT p.*, c.nom AS categorie, co.libelle AS couleur, co.code_hex, m.libelle AS matiere
                     FROM Produit p
                     JOIN Categorie c ON c.id_categorie = p.id_category
@@ -76,12 +77,14 @@ class ProduitRepository {
         return (int)$st->fetchColumn();
     }
 
+    // Produits vendables, pour le formulaire de commande
     public static function actifs() {
         return self::db()->query(
             "SELECT id_produit, nom, prix_unitaire, quantite_stock FROM Produit WHERE deleted_at IS NULL ORDER BY nom"
         )->fetchAll();
     }
 
+    // Produits sous le seuil d'alerte (tableau de bord)
     public static function stockBas($limite = 5) {
         $st = self::db()->prepare(
             "SELECT id_produit, nom, quantite_stock, seuil_alerte FROM Produit
@@ -133,6 +136,7 @@ class ProduitRepository {
                       $v['id_category'], $v['id_couleur'] ?: null, $v['id_matiere'] ?: null, $id]);
     }
 
+    // Suppression LOGIQUE
     public static function supprimer($id) {
         $st = self::db()->prepare("UPDATE Produit SET deleted_at = ? WHERE id_produit = ?");
         $st->execute([date('Y-m-d H:i:s'), $id]);
@@ -148,6 +152,7 @@ class ProduitRepository {
         $st->execute([$id]);
     }
 
+    // Nombre de commandes EN COURS (brouillon ou validée) qui utilisent ce produit
     public static function compterCommandesEnCours($id) {
         $st = self::db()->prepare(
             "SELECT COUNT(DISTINCT k.id_commande) FROM CommandeDetail d
@@ -158,12 +163,14 @@ class ProduitRepository {
         return (int)$st->fetchColumn();
     }
 
+    // Nombre total de lignes de commande (même anciennes) qui utilisent ce produit
     public static function compterLignes($id) {
         $st = self::db()->prepare("SELECT COUNT(*) FROM CommandeDetail WHERE id_product = ?");
         $st->execute([$id]);
         return (int)$st->fetchColumn();
     }
 
+    // Ventes récentes du produit (détail), une seule requête
     public static function ventes($id, $limite = 10) {
         $st = self::db()->prepare(
             "SELECT k.id_commande, k.numero_commande, k.date_commande, k.statut, d.quantite, d.prix_unitaire, d.total_ligneCommande

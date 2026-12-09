@@ -24,7 +24,10 @@ class CommandeRepository {
         $this->db = $db;
     }
 
-    
+    // ---------- Liste ----------
+
+    // Le même WHERE sert à la liste, au comptage, à la somme ET au tableau de bord :
+    // c'est ce qui garantit des totaux identiques partout.
     public function filtre(array $f, $idVendeur = null) {
         $where = ['k.deleted_at IS NULL'];
         $args = [];
@@ -69,7 +72,7 @@ class CommandeRepository {
         return $st->fetch();
     }
 
-    
+    // Une seule requête avec jointures (client, vendeur, nombre de lignes)
     public function lister(array $f, $page, $parPage, $idVendeur = null) {
         [$where, $args] = $this->filtre($f, $idVendeur);
         $col = self::TRIS[$f['tri'] ?? ''] ?? 'k.date_commande';
@@ -150,7 +153,8 @@ class CommandeRepository {
         return $id;
     }
 
-    
+    // Ajoute une ligne en COPIANT le prix actuel du produit.
+    // Si le tissu est déjà dans la commande, la quantité s'ajoute à la ligne existante.
     public function ajouterLigne($idCommande, $idProduit, $quantite) {
         $prix = (float)$this->db->query("SELECT prix_unitaire FROM Produit WHERE id_produit = " . (int)$idProduit)->fetchColumn();
 
@@ -170,7 +174,7 @@ class CommandeRepository {
         $this->recalculerTotal($idCommande);
     }
 
-    
+    // Change la quantité d'une ligne ; le prix copié ne change pas
     public function modifierQuantite($idLigne, $quantite) {
         $this->db->prepare(
             "UPDATE CommandeDetail SET quantite = ?, total_ligneCommande = ROUND(? * prix_unitaire, 2) WHERE id_commande_detail = ?"
@@ -181,7 +185,7 @@ class CommandeRepository {
         $this->db->prepare("DELETE FROM CommandeDetail WHERE id_commande_detail = ?")->execute([$idLigne]);
     }
 
-   
+    // Le total n'est jamais saisi : il est toujours recalculé depuis les lignes
     public function recalculerTotal($idCommande) {
         $this->db->prepare(
             "UPDATE Commande SET
@@ -196,7 +200,7 @@ class CommandeRepository {
                  ->execute([$statut, date('Y-m-d H:i:s'), $id]);
     }
 
-    
+    // ---------- Suppression ----------
 
     public function supprimer($id) {
         $this->db->prepare("UPDATE Commande SET deleted_at = ? WHERE id_commande = ?")->execute([date('Y-m-d H:i:s'), $id]);
