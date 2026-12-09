@@ -118,22 +118,38 @@
 |---|---|---|
 | Inscription  |  mot de passe ≥ 8 caractères avec une lettre et un chiffre ; confirmation identique|  La confirmation ne correspond pas au mot de passe,Le mot de passe doit contenir au moins une lettre et un chiffre.|
 | Connexion  | E-mail et mot de passe remplis|   Email ou mot de passe incorrect|
-| Client  |Nom obligatoire,prénom ≥ 2 si rempli,téléphone(8 a 15 chiffres)|  nom obligatoire,   Le téléphone doit contenir entre 8 et 15 chiffres.|
+| Client  |Nom obligatoire,prénom ≥ 2 si rempli,téléphone(8 a 15 chiffres)|  nom obligatoire,   Le téléphone doit contenir entre 8 et 15 chiffres |
+| Tissu(produit)  |Nom 2 à 80 ; catégorie existante ; prix > 0 et ≤ 10 000 000 ; stock ≥ 0 ; seuil ≥ 0 ; couleur/matière existantes si choisies ; description ≤ 255|  nom obligatoire,   Le téléphone doit contenir entre 8 et 15 chiffres |
+|Nouvelle commande|Client existant et non supprimé , au moins une ligne ; tissu vendable |  choisir un client pour enregistrer la commande,Ajoutez au moins une ligne un tissu et une quantité|
+|Ligne de commande (ajout / quantité)|Commande en brouillon ; mêmes règles de quantité | Cette commande n'est plus un brouillon : ses lignes ne peuvent plus être modifiées|
+|Validation d'une commande| Au moins une ligne ; stock suffisant pour chaque tissu |  Stock insuffisant pour « Soie sauvage » : 4 m disponibles, 10 m demandés|
+|Mot de passe| Au moins une ligne ; stock suffisant pour chaque tissu |  Stock insuffisant pour « Soie sauvage » : 4 m disponibles, 10 m demandés|
+
+
 
 
 ---
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [4127] Champ `deleted_at` présent sur les entités concernées
-- [4127] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [x] Champ `deleted_at` présent sur les entités concernées
+- [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [x] Les listes et les recherches ignorent les lignes supprimées
+- [x] Suppression définitive réservée à l'administrateur
+- [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
-…
+deleted_at il y en a dans le fichier Client, Produit et Commande
+
+-Suppression normale d'un client ou d'un tissu:
+bloquee tant qu'il a des commandes en cours (brouillon ou validee), car on ne peut pas livrer a un client effacé ni valider un tissu retire
+
+-Suppression définitive (administrateur, depuis la corbeille):
+bloquee si le client ou le tissu apparaît dans au moins une commande, pour que l'historique des ventes et le chiffre d'affaires restent justes
+
+-Une commande : seuls les brouillons (et les annulees, par l'admin) peuvent être supprimes ; une validée/livree doit être annulée. Effacée définitivement, elle emporte ses lignes
+
 
 ---
 
@@ -141,17 +157,18 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Commandes du jour | [x] | 12-09-26 | 4192 |
+| Chiffre d'affaires | [x] | 12-09-26  | 4192
+| Commandes en attente | [x] | 12-09-26  | 4192 |
+| Choix de la période | [x] | 12-09-26  | 4192 |
+| Graphique d'évolution adapté à la donnée | [x] | 12-09-26  | 4192|
+| Totaux identiques à ceux des listes | [x] | 12-09-26  | 4192 |
 
-**Type de graphique choisi et justification :** …
+**Type de graphique choisi et justification :** 
+
 
 **Requête SQL principale du tableau de bord (à coller) :**
-
+ diagramme en barres, une barre par jour (par mois au-delà de 62 jours). Le chiffre d'affaires est une somme sur des périodes séparées : des barres montrent bien chaque jour et les jours sans vente (pas de barre) ; une courbe laisserait croire à une évolution continue entre deux jours. La barre du jour est en safran. La somme des barres est égale à l'indicateur « Chiffre d'affaires ».
 ```sql
 …
 ```
@@ -160,26 +177,29 @@
 
 ## Étape 7 : Profil et paramètres
 
-- [ ] Modification du nom et de l'e-mail
-- [ ] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [x] Modification du nom et de l'e-mail
+- [x] Changement de mot de passe avec saisie de l'ancien
+- [x] Aucun champ « rôle » accepté dans une requête de profil
+- [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
 **Résultat du test :** …
-
+il faut se connecter en tant qu"utilisateur par exmple  marie@gestiontissus.mg . Les informations sont envoye POST /profil , du coup le profil est enregistre mais ignore car le controleur ne lit que le nom ,le prenomet l"email et ne met a jour que ses colonnes
 ---
 
 ## Étape 8 : Navigation et retours à l'utilisateur
 
-- [ ] Fil d'Ariane sur les écrans de détail et de formulaire
-- [ ] Retour arrière et rafraîchissement sans perte de contexte
-- [ ] Message de succès et d'erreur après chaque action
-- [ ] Indicateur de chargement ou retour visuel après une action
-- [ ] État « liste vide » avec consigne
-- [ ] Aucune trace technique affichée à l'utilisateur
-- [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
+- [x] Fil d'Ariane sur les écrans de détail et de formulaire
+- [x] Retour arrière et rafraîchissement sans perte de contexte
+- [x] Message de succès et d'erreur après chaque action
+- [x] Indicateur de chargement ou retour visuel après une action
+- [x] État « liste vide » avec consigne
+- [x] Aucune trace technique affichée à l'utilisateur
+- [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** 
+ liste des commandes filtree et triee (les filtres sont dans l'adresse), detail d'une commande puis « Retour aux commandes » (revient à la liste avec les mêmes filtres, mémorisés en session), liste des tissus avec categorie et tri, recherche de clients, tableau de bord . Apres une action, on redirige (POST puis redirection GET) : rafraichir ne renvoie pas le formulaire et le message ne s'affiche qu'une fois.
+
+
 
 ---
 
