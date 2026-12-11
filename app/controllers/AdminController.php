@@ -1,9 +1,6 @@
 <?php
-// Toutes les actions de ce contrôleur sont réservées à l'administrateur (rôle 1),
-// vérifié côté serveur au début de chaque méthode.
 class AdminController {
 
-    // ---------- Utilisateurs et rôles ----------
 
     public static function utilisateurs() {
         Garde::exigerRole(1);
