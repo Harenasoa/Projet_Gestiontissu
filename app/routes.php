@@ -41,6 +41,10 @@ Flight::route('GET /connexion', ['AuthController', 'afficherConnexion']);
 Flight::route('POST /connexion', ['AuthController', 'traiterConnexion']);
 Flight::route('GET /deconnexion', ['AuthController', 'deconnecter']);
 
+Flight::route('GET /mot-de-passe-oublie',                  ['CompteController', 'afficherDemande']);
+Flight::route('POST /mot-de-passe-oublie',                 ['CompteController', 'traiterDemande']);
+
+
 // ---------- Tableau de bord ----------
 Flight::route('GET /dashboard', ['DashboardController', 'index']);
 

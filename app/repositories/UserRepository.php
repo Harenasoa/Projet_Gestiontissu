@@ -77,4 +77,17 @@ class UserRepository {
         $requete = $this->pdo->prepare("DELETE FROM TentativeConnexion WHERE email = ?");
         $requete->execute([$email]);
     }
+
+    public function marquerVerifie($id) {
+        $requete = $this->pdo->prepare("UPDATE Utilisateur SET email_verified_at = ? WHERE id_utilisateur = ?");
+        $requete->execute([date('Y-m-d H:i:s'), $id]);
+    }
+
+    // Nouvelle adresse confirmée : elle remplace l'ancienne et compte comme vérifiée
+    public function changerEmail($id, $email) {
+        $requete = $this->pdo->prepare("UPDATE Utilisateur SET email = ?, email_verified_at = ? WHERE id_utilisateur = ?");
+        $requete->execute([$email, date('Y-m-d H:i:s'), $id]);
+    }
+
+
 }
