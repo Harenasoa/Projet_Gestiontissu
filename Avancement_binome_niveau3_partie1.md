@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (user git) | kolyy_dv |
+| ETU 1 (numéro étudiant du membre 1) | 4127|
+| Membre 2 (user git) | Harenasoa  |
+| ETU 2 (numéro étudiant du membre 2) | 4192|
+| Contexte choisi (gargote, papeterie, autre) | gestion de tissu |
+| Nom du projet | tisstrack |
+| Adresse du dépôt Git | https://github.com/Harenasoa/Projet_Gestiontissu.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -22,11 +22,11 @@
 
 ## Prérequis : niveau 2 validé
 
-- [ ] Produits, commandes et lignes de commande fonctionnent, avec le total recalculé
-- [ ] Tri, recherche et filtres fonctionnent côté serveur
-- [ ] La suppression logique (`deleted_at`) fonctionne
-- [ ] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
-- [ ] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
+- [x] Produits, commandes et lignes de commande fonctionnent, avec le total recalculé
+- [x] Tri, recherche et filtres fonctionnent côté serveur
+- [x] La suppression logique (`deleted_at`) fonctionne
+- [x] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
+- [x] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
 
 **Points du niveau 2 encore fragiles à corriger avant de continuer :** …
 
@@ -36,12 +36,12 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Mot de passe oublié | À faire | … |
-| 2 | Vérification de l'adresse e-mail | À faire | … |
-| 3 | Journal des actions sensibles | À faire | … |
-| 4 | Historique des changements de statut des commandes | À faire | … |
-| 5 | Tests de sécurité de la partie 1 | À faire | … |
-| 6 | Jalon de la partie 1 | À faire | … |
+| 1 | Mot de passe oublié | À faire |12-11-26|
+| 2 | Vérification de l'adresse e-mail | À faire | 12-11-26 |
+| 3 | Journal des actions sensibles | À faire | 12-11-26 |
+| 4 | Historique des changements de statut des commandes | À faire | 12-11-26 |
+| 5 | Tests de sécurité de la partie 1 | À faire | 12-11-26 |
+| 6 | Jalon de la partie 1 | À faire | 12-11-26 |
 
 ---
 
@@ -49,7 +49,7 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Page de demande de réinitialisation | [ ] | … | … |
+| Page de demande de réinitialisation | [x] | 12-11-26 | 4127 |
 | Jeton aléatoire stocké avec une date d'expiration | [ ] | … | … |
 | Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ] | … | … |
 | Page de saisie du nouveau mot de passe | [ ] | … | … |
