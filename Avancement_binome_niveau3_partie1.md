@@ -59,12 +59,12 @@
 
 **Choix à justifier :**
 
-- Durée de validité du jeton et raison de ce choix : …
-- Jeton stocké en clair ou haché, avec la raison : …
-- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : …
+- Durée de validité du jeton et raison de ce choix : 30 minutes est assez long pour pouvoir lire l'email mais pas trop long pour que l'on puisse le reutilise apres
+- Jeton stocké en clair ou haché, avec la raison : jeton stocker en hash comme ca on ne peut pas reconstituer les liens 
+- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : envoie simule stocke dans storage/logs mails.log
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
-
+- pour eviter que d'autres personnes l'utilisent pour modifier le mot de passe
 …
 
 ---
