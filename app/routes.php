@@ -43,7 +43,10 @@ Flight::route('GET /deconnexion', ['AuthController', 'deconnecter']);
 
 Flight::route('GET /mot-de-passe-oublie',                  ['CompteController', 'afficherDemande']);
 Flight::route('POST /mot-de-passe-oublie',                 ['CompteController', 'traiterDemande']);
-
+Flight::route('GET /reinitialiser/@jeton:[0-9a-f]{64}',    ['CompteController', 'afficherReinitialisation']);
+Flight::route('POST /reinitialiser/@jeton:[0-9a-f]{64}',   ['CompteController', 'traiterReinitialisation']);
+Flight::route('GET /verifier-email/@jeton:[0-9a-f]{64}',   ['CompteController', 'verifierEmail']);
+Flight::route('POST /verification/renvoyer',               ['CompteController', 'renvoyerVerification']);
 
 // ---------- Tableau de bord ----------
 Flight::route('GET /dashboard', ['DashboardController', 'index']);
