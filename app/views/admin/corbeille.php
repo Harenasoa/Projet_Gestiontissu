@@ -10,7 +10,10 @@ $boutons = function ($type, $id, $libelle) {
 <p class="alert-box info"><span aria-hidden="true">ℹ</span>
   Une suppression normale place l'élément ici (il disparaît des listes et des recherches).
   La suppression définitive est <strong>bloquée</strong> pour un client ou un tissu présent dans une commande, afin de garder l'historique des ventes juste.
-  Une commande effacée définitivement emporte ses lignes.</p>
+  Une commande effacée définitivement emporte ses lignes.<br>
+  <strong>Restauration :</strong> restaurer une commande restaure aussi son client s'il est dans la corbeille.
+  Restaurer un client ne restaure pas ses commandes. Chaque restauration et chaque suppression définitive est écrite dans le journal.
+  La corbeille n'est pas vidée automatiquement.</p>
 
 <h3 class="h5 mt-4">Clients (<?= count($clients) ?>)</h3>
 <div class="panel">
