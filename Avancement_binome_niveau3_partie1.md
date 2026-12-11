@@ -50,12 +50,12 @@
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Page de demande de réinitialisation | [x] | 12-11-26 | 4127 |
-| Jeton aléatoire stocké avec une date d'expiration | [ ] | … | … |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ] | … | … |
-| Page de saisie du nouveau mot de passe | [ ] | … | … |
-| Jeton à usage unique, invalidé après emploi | [ ] | … | … |
+| Jeton aléatoire stocké avec une date d'expiration | [x] | 12-11-26 | 4127 |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 12-11-26 | 4127 |
+| Page de saisie du nouveau mot de passe | [x] | 12-11-26 | 4127 |
+| Jeton à usage unique, invalidé après emploi | [x] | 12-11-26 | 4127 |
 | Message identique que le compte existe ou non | [ ] | … | … |
-| Limite du nombre de demandes par adresse ou par période | [ ] | … | … |
+| Limite du nombre de demandes par adresse ou par période | [x] | 12-11-26 | 4127 |
 
 **Choix à justifier :**
 

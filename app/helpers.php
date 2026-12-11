@@ -187,3 +187,24 @@ function pagination($chemin, array $f, $page, $nbPages) {
     $html .= '<li class="page-item ' . ($page >= $nbPages ? 'disabled' : '') . '"><a class="page-link" href="' . e(lien_liste($chemin, $f, ['page' => $page + 1])) . '">Suivant ›</a></li>';
     return $html . '</ul></nav>';
 }
+
+function envoyer_mail($destinataire, $sujet, $corps) {
+    $ligne = '[' . date('Y-m-d H:i:s') . "] À : $destinataire | Sujet : $sujet\n$corps\n---\n";
+    @file_put_contents(__DIR__ . '/../storage/logs/mails.log', $ligne, FILE_APPEND);
+}
+
+function lien_absolu($chemin) {
+    $req = Flight::request();
+    return $req->scheme . '://' . $req->host . url($chemin);
+}
+
+function email_verifie() {
+    static $cache = [];
+    $id = utilisateur_id();
+    if (!isset($cache[$id])) {
+        $st = Flight::db()->prepare("SELECT email_verified_at FROM Utilisateur WHERE id_utilisateur = ?");
+        $st->execute([$id]);
+        $cache[$id] = (bool) $st->fetchColumn();
+    }
+    return $cache[$id];
+}
