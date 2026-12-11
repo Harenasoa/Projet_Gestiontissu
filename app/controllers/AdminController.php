@@ -113,22 +113,51 @@ class AdminController {
         ], ['Corbeille' => null]);
     }
 
-    public static function restaurer($type, $id) {
+
+
+     public static function restaurer($type, $id) {
         Garde::exigerRole(1);
-        switch ($type) {
-            case 'client':   (new ClientRepository(Flight::db()))->restaurer($id); break;
-            case 'produit':  ProduitRepository::restaurer($id); break;
-            case 'commande': (new CommandeRepository(Flight::db()))->restaurer($id); break;
-            default: page_erreur(404); return;
+        $db = Flight::db();
+
+        if ($type === 'client') {
+            $repo = new ClientRepository($db);
+            $c = $repo->trouverMemeSupprime($id);
+            if (!$c || !$c['deleted_at']) { page_erreur(404); return; }
+            $repo->restaurer($id);
+            Journal::noter('restauration', 'client #' . $id, $c['nom']);
+            flash('success', "Client « {$c['nom']} » restauré. Ses commandes supprimées restent dans la corbeille.");
+        } elseif ($type === 'produit') {
+            $p = ProduitRepository::trouverMemeSupprime($id);
+            if (!$p || !$p['deleted_at']) { page_erreur(404); return; }
+            ProduitRepository::restaurer($id);
+            Journal::noter('restauration', 'produit #' . $id, $p['nom']);
+            flash('success', "Tissu « {$p['nom']} » restauré : il apparaît de nouveau dans les listes.");
+        } elseif ($type === 'commande') {
+            $repo = new CommandeRepository($db);
+            $k = $repo->trouverMemeSupprime($id);
+            if (!$k || !$k['deleted_at']) { page_erreur(404); return; }
+            $clients = new ClientRepository($db);
+            $client = $clients->trouverMemeSupprime($k['id_customer']);
+
+            $db->beginTransaction();             // les deux restaurations ensemble, ou aucune
+            $repo->restaurer($id);
+            Journal::noter('restauration', 'commande #' . $id, $k['numero_commande']);
+            $message = "Commande {$k['numero_commande']} restaurée.";
+            if ($client && $client['deleted_at']) {
+                $clients->restaurer($client['id_client']);
+                Journal::noter('restauration', 'client #' . $client['id_client'], $client['nom'] . ' (avec la commande ' . $k['numero_commande'] . ')');
+                $message .= " Son client « {$client['nom']} » était dans la corbeille : il a été restauré aussi.";
+            }
+            $db->commit();
+            flash('success', $message);
+        } else {
+            page_erreur(404);
+            return;
         }
-        flash('success', 'Élément restauré : il apparaît de nouveau dans les listes.');
         Flight::redirect('/corbeille');
     }
 
-    // Règle choisie pour les données liées :
-    //  - client ou tissu présent dans une commande  -> BLOCAGE (l'historique des ventes doit rester juste)
-    //  - commande -> ses lignes sont supprimées avec elle (CASCADE), le stock n'est pas touché
-    //    (seules les commandes brouillon ou annulées peuvent être dans la corbeille)
+    
     public static function supprimerDefinitivement($type, $id) {
         Garde::exigerRole(1);
 
