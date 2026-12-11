@@ -1,6 +1,10 @@
 
 PRAGMA foreign_keys = ON;
 
+DROP TABLE IF EXISTS HistoriqueStatut;
+DROP TABLE IF EXISTS AuditLog;
+DROP TABLE IF EXISTS DemandeJeton;
+DROP TABLE IF EXISTS Jeton;
 DROP TABLE IF EXISTS TentativeConnexion;
 DROP TABLE IF EXISTS CommandeDetail;
 DROP TABLE IF EXISTS Commande;
@@ -24,7 +28,8 @@ CREATE TABLE Utilisateur (
     email TEXT NOT NULL UNIQUE,
     mot_de_passe TEXT NOT NULL,              
     date_creation DATETIME DEFAULT CURRENT_TIMESTAMP,
-    id_role INTEGER NOT NULL DEFAULT 3,               
+    id_role INTEGER NOT NULL DEFAULT 3,
+    email_verified_at DATETIME DEFAULT NULL,
 
     FOREIGN KEY (id_role) REFERENCES Role(id) ON DELETE RESTRICT
 );
@@ -35,6 +40,40 @@ CREATE TABLE TentativeConnexion (
     date_tentative DATETIME NOT NULL
 );
 CREATE INDEX idx_tentative_email ON TentativeConnexion(email, date_tentative);
+
+-- Jetons envoyés par e-mail (réinitialisation, vérification, changement d'adresse).
+-- Seul le hash du jeton est stocké ; il expire et ne sert qu'une fois (utilise_at).
+CREATE TABLE Jeton (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_utilisateur INTEGER NOT NULL,
+    type TEXT NOT NULL CHECK (type IN ('reset', 'verif', 'email')),
+    jeton_hash TEXT NOT NULL UNIQUE,
+    nouvel_email TEXT DEFAULT NULL,
+    expire_at DATETIME NOT NULL,
+    utilise_at DATETIME DEFAULT NULL,
+    FOREIGN KEY (id_utilisateur) REFERENCES Utilisateur(id_utilisateur) ON DELETE CASCADE
+);
+
+-- Limite du nombre de demandes de jeton par adresse (connue ou non)
+CREATE TABLE DemandeJeton (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL,
+    type TEXT NOT NULL,
+    date_demande DATETIME NOT NULL
+);
+CREATE INDEX idx_demande_email ON DemandeJeton(email, type, date_demande);
+
+-- Journal des actions sensibles (jamais de mot de passe ni de jeton dedans)
+CREATE TABLE AuditLog (
+    id_log INTEGER PRIMARY KEY AUTOINCREMENT,
+    date_action DATETIME NOT NULL,
+    id_utilisateur INTEGER DEFAULT NULL,
+    action TEXT NOT NULL,
+    cible TEXT,
+    detail TEXT
+);
+CREATE INDEX idx_audit_date ON AuditLog(date_action);
+CREATE INDEX idx_audit_action ON AuditLog(action);
 
 CREATE TABLE Client (
     id_client INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -120,3 +159,16 @@ CREATE TABLE CommandeDetail (
     FOREIGN KEY (id_product)  REFERENCES Produit(id_produit)   ON DELETE RESTRICT
 );
 CREATE INDEX idx_detail_produit ON CommandeDetail(id_product);
+
+-- Historique des changements de statut d'une commande (ancien_statut vide = création)
+CREATE TABLE HistoriqueStatut (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_commande INTEGER NOT NULL,
+    ancien_statut TEXT DEFAULT NULL,
+    nouveau_statut TEXT NOT NULL,
+    id_utilisateur INTEGER NOT NULL,
+    date_changement DATETIME NOT NULL,
+    FOREIGN KEY (id_commande) REFERENCES Commande(id_commande) ON DELETE CASCADE,
+    FOREIGN KEY (id_utilisateur) REFERENCES Utilisateur(id_utilisateur) ON DELETE RESTRICT
+);
+CREATE INDEX idx_histo_commande ON HistoriqueStatut(id_commande, date_changement);
