@@ -1,5 +1,5 @@
 <?php
-$filtre = $f['q'] !== '' || $f['statut'] !== '' || $f['du'] !== '' || $f['au'] !== '' || $f['client'];
+$filtre = $f['q'] !== '' || $f['statut'] !== '' || $f['du'] !== '' || $f['au'] !== '' || $f['client'] || $f['retard'];
 $nomClient = function ($k) {
     $nom = e(trim($k['client_nom'] . ' ' . $k['client_prenom']));
     return $k['client_supprime'] ? '<span class="supprime">' . $nom . ' (supprimé)</span>' : $nom;
@@ -18,6 +18,7 @@ $nomClient = function ($k) {
   <input type="hidden" name="tri" value="<?= e($f['tri']) ?>">
   <input type="hidden" name="dir" value="<?= e($f['dir']) ?>">
   <?php if ($f['client']): ?><input type="hidden" name="client" value="<?= (int)$f['client'] ?>"><?php endif; ?>
+  <?php if ($f['retard']): ?><input type="hidden" name="retard" value="1"><?php endif; ?>
   <div class="grow">
     <label class="form-label" for="q">Rechercher</label>
     <input type="search" id="q" name="q" class="form-control" placeholder="N° de commande ou client…" value="<?= e($f['q']) ?>"
@@ -44,6 +45,13 @@ $nomClient = function ($k) {
   <?php if ($filtre): ?><a href="<?= url('/commandes') ?>" class="btn btn-outline-secondary">Réinitialiser</a><?php endif; ?>
   <span id="etat-recherche" class="searching" aria-live="polite"></span>
 </form>
+
+
+<?php if ($f['retard']): ?>
+  <p class="alert-box warn"><span aria-hidden="true">⏰</span> <strong><?= e(t('alerte_retard_titre')) ?> :</strong>
+    <?= e(t('alerte_retard_def', ['n' => CommandeRepository::JOURS_RETARD])) ?>
+    <a href="<?= e(lien_liste('/commandes', $f, ['retard' => 0])) ?>"><?= e(t('voir_toutes')) ?></a></p>
+<?php endif; ?>
 
 <?php if ($client): ?>
   <p class="alert-box info"><span aria-hidden="true">ℹ</span> Commandes du client <strong><?= e($client['nom']) ?></strong>.
