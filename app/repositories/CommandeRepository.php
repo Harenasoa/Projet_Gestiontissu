@@ -10,7 +10,7 @@ class CommandeRepository {
         'statut'  => 'k.statut',
     ];
 
-    // Filtres de statut proposés (dont deux regroupements utilisés par le tableau de bord)
+    
     const FILTRES_STATUT = [
         'brouillon' => ['Brouillons', ['brouillon']],
         'validee'   => ['Validées', ['validee']],
@@ -20,14 +20,20 @@ class CommandeRepository {
         'ca'        => ["Comptées dans le chiffre d'affaires (validée + livrée)", ['validee', 'livree']],
     ];
 
+    const JOURS_RETARD = 5;
+
+
     public function __construct(PDO $db) {
         $this->db = $db;
     }
 
-    // ---------- Liste ----------
+    public static function limiteRetard() {
+        return date('Y-m-d H:i:s', strtotime('-' . self::JOURS_RETARD . ' days'));
+    }
 
-    // Le même WHERE sert à la liste, au comptage, à la somme ET au tableau de bord :
-    // c'est ce qui garantit des totaux identiques partout.
+    
+
+    
     public function filtre(array $f, $idVendeur = null) {
         $where = ['k.deleted_at IS NULL'];
         $args = [];
@@ -51,8 +57,12 @@ class CommandeRepository {
             $args[] = $f['du'] . ' 00:00:00';
         }
         if (($f['au'] ?? '') !== '') {
-            $where[] = 'k.date_commande < ?';                       // jusqu'à la fin du jour « au »
+            $where[] = 'k.date_commande < ?';                       
             $args[] = date('Y-m-d', strtotime($f['au'] . ' +1 day')) . ' 00:00:00';
+        }
+        if (!empty($f['retard'])) {             // alerte « commandes en retard » du tableau de bord
+            $where[] = "k.statut = 'validee' AND k.date_commande < ?";
+            $args[] = self::limiteRetard();
         }
         if (!empty($f['client'])) {
             $where[] = 'k.id_customer = ?';
@@ -61,7 +71,7 @@ class CommandeRepository {
         return ['WHERE ' . implode(' AND ', $where), $args];
     }
 
-    // Nombre de commandes et somme des montants pour les mêmes filtres
+   
     public function totaux(array $f, $idVendeur = null) {
         [$where, $args] = $this->filtre($f, $idVendeur);
         $st = $this->db->prepare(
@@ -72,7 +82,7 @@ class CommandeRepository {
         return $st->fetch();
     }
 
-    // Une seule requête avec jointures (client, vendeur, nombre de lignes)
+   
     public function lister(array $f, $page, $parPage, $idVendeur = null) {
         [$where, $args] = $this->filtre($f, $idVendeur);
         $col = self::TRIS[$f['tri'] ?? ''] ?? 'k.date_commande';
@@ -119,7 +129,7 @@ class CommandeRepository {
         return $st->fetch();
     }
 
-    // Lignes avec le nom du tissu (y compris un tissu passé à la corbeille)
+    
     public function lignes($idCommande) {
         $st = $this->db->prepare(
             "SELECT d.*, p.nom AS produit_nom, p.quantite_stock, p.prix_unitaire AS prix_actuel, p.deleted_at AS produit_supprime
@@ -147,14 +157,13 @@ class CommandeRepository {
         );
         $st->execute(['TMP-' . bin2hex(random_bytes(6)), $maintenant, $idClient, $idUser]);
         $id = (int)$this->db->lastInsertId();
-        // Numéro lisible basé sur l'identifiant : CMD-00051
+        
         $this->db->prepare("UPDATE Commande SET numero_commande = ? WHERE id_commande = ?")
                  ->execute([sprintf('CMD-%05d', $id), $id]);
         return $id;
     }
 
-    // Ajoute une ligne en COPIANT le prix actuel du produit.
-    // Si le tissu est déjà dans la commande, la quantité s'ajoute à la ligne existante.
+    
     public function ajouterLigne($idCommande, $idProduit, $quantite) {
         $prix = (float)$this->db->query("SELECT prix_unitaire FROM Produit WHERE id_produit = " . (int)$idProduit)->fetchColumn();
 
@@ -174,7 +183,7 @@ class CommandeRepository {
         $this->recalculerTotal($idCommande);
     }
 
-    // Change la quantité d'une ligne ; le prix copié ne change pas
+   
     public function modifierQuantite($idLigne, $quantite) {
         $this->db->prepare(
             "UPDATE CommandeDetail SET quantite = ?, total_ligneCommande = ROUND(? * prix_unitaire, 2) WHERE id_commande_detail = ?"
@@ -185,7 +194,7 @@ class CommandeRepository {
         $this->db->prepare("DELETE FROM CommandeDetail WHERE id_commande_detail = ?")->execute([$idLigne]);
     }
 
-    // Le total n'est jamais saisi : il est toujours recalculé depuis les lignes
+    
     public function recalculerTotal($idCommande) {
         $this->db->prepare(
             "UPDATE Commande SET
@@ -208,7 +217,7 @@ class CommandeRepository {
         )->execute([$idCommande, $ancien, $nouveau, $idUser, date('Y-m-d H:i:s')]);
     }
 
-    // Du plus ancien au plus récent
+    
     public function historique($idCommande) {
         $st = $this->db->prepare(
             "SELECT h.*, u.nom AS user_nom, u.prenom AS user_prenom

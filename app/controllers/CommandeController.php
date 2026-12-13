@@ -49,6 +49,7 @@ class CommandeController {
             'du'     => $date($q->du),
             'au'     => $date($q->au),
             'client' => (int)$q->client,
+            'retard' => (int)$q->retard === 1 ? 1 : 0,
             'tri'    => isset(CommandeRepository::TRIS[(string)$q->tri]) ? (string)$q->tri : 'date',
             'dir'    => (string)$q->dir === 'asc' ? 'asc' : 'desc',
         ];
@@ -100,6 +101,7 @@ class CommandeController {
 
     public static function store() {
         Garde::exigerConnexion();
+        if (refuser_doublon()) return;  
         $d = Flight::request()->data;
         $idClient = (int)$d->id_client;
         $lignesBrutes = is_array($d->lignes) ? array_values($d->lignes) : [];
@@ -126,6 +128,7 @@ class CommandeController {
         }
 
         $id = self::service()->creer($idClient, $lignes, utilisateur_id());
+        noter_envoi('/commandes/' . $id);
         $commande = self::repo()->trouver($id);
         flash('success', "Commande {$commande['numero_commande']} enregistrée en brouillon. Vérifiez-la puis validez-la.");
         Flight::redirect('/commandes/' . $id);
@@ -170,6 +173,7 @@ class CommandeController {
             flash('danger', 'Ligne non ajoutée : ' . $erreur);
         } else {
             self::repo()->ajouterLigne($id, (int)$d->id_produit, (float)$qTexte);
+            noter_envoi('/commandes/' . $id);
             flash('success', 'Ligne ajoutée, total recalculé.');
         }
         Flight::redirect('/commandes/' . $id);
