@@ -36,3 +36,28 @@ $input = function ($nom, $label, $type, $valeur, $erreurs, $attrs = '') {
     </form>
   </div>
 </div>
+
+<div class="panel panel-pad mt-4" style="max-width: 560px">
+  <h3 class="h5"><?= e(t('preferences')) ?></h3>
+  <p class="muted small"><?= e(t('pref_aide')) ?></p>
+  <form method="post" action="<?= url('/profil/preferences') ?>">
+    <div class="mb-3">
+      <label class="form-label" for="langue"><?= e(t('pref_langue')) ?></label>
+      <select id="langue" name="langue" class="form-select" style="max-width: 260px">
+        <?php foreach (Preferences::LANGUES as $code => $nom): ?>
+          <option value="<?= $code ?>" <?= $prefs['langue'] === $code ? 'selected' : '' ?> lang="<?= $code ?>"><?= e($nom) ?></option>
+        <?php endforeach; ?>
+      </select>
+    </div>
+    <div class="mb-3">
+      <span class="form-label d-block"><?= e(t('pref_notif')) ?></span>
+      <input type="hidden" name="notifications" value="0">
+      <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" role="switch" id="notifications" name="notifications" value="1" <?= $prefs['notifications'] ? 'checked' : '' ?>>
+        <label class="form-check-label" for="notifications"><?= e(t('pref_notif_on')) ?></label>
+      </div>
+      <div class="form-text"><?= e(t('pref_notif_aide')) ?></div>
+    </div>
+    <button type="submit" class="btn btn-primary"><?= e(t('pref_enregistrer')) ?></button>
+  </form>
+</div>
