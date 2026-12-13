@@ -16,6 +16,7 @@ $optionsProduits = function ($choisi) use ($produits) {
 
 <div class="panel panel-pad" style="max-width: 860px">
   <form method="post" action="<?= url('/commandes') ?>" id="form-commande" novalidate>
+      <?= champ_cle_envoi() ?>
 
     <div class="mb-4" style="max-width: 420px">
       <label class="form-label" for="id_client">Client *</label>

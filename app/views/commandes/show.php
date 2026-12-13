@@ -81,6 +81,7 @@ $confirmations = [
       <div class="panel panel-pad mt-3">
         <h3 class="h6">Ajouter un tissu</h3>
         <form method="post" action="<?= url('/commandes/' . $id . '/lignes') ?>" class="row g-2 align-items-start" novalidate>
+            <?= champ_cle_envoi() ?>
           <div class="col-md-7">
             <label class="visually-hidden" for="ajout-produit">Tissu</label>
             <select id="ajout-produit" name="id_produit" class="form-select <?= $ancienne ? 'is-invalid' : '' ?>">

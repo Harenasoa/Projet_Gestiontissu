@@ -101,7 +101,7 @@ class CommandeController {
 
     public static function store() {
         Garde::exigerConnexion();
-        if (refuser_doublon()) return;  
+        if (refuser_doublon()) return;          // même formulaire renvoyé après une coupure : rien de créé
         $d = Flight::request()->data;
         $idClient = (int)$d->id_client;
         $lignesBrutes = is_array($d->lignes) ? array_values($d->lignes) : [];
@@ -134,13 +134,14 @@ class CommandeController {
         Flight::redirect('/commandes/' . $id);
     }
 
+
     // ---------- Détail ----------
 
     public static function show($id) {
         $commande = self::charger($id);
         if (!$commande) return;
 
-        // Saisie conservée si l'ajout d'une ligne a échoué
+        
         $ancienne = $_SESSION['ancienne_ligne'] ?? null;
         unset($_SESSION['ancienne_ligne']);
 
@@ -161,6 +162,7 @@ class CommandeController {
     public static function ajouterLigne($id) {
         $commande = self::chargerModifiable($id);
         if (!$commande) return;
+        if (refuser_doublon()) return;          // sinon un 2e essai ajouterait les mètres une 2e fois
 
         $d = Flight::request()->data;
         $produits = [];
@@ -178,7 +180,6 @@ class CommandeController {
         }
         Flight::redirect('/commandes/' . $id);
     }
-
     public static function modifierLigne($id, $idLigne) {
         $commande = self::chargerModifiable($id);
         if (!$commande) return;

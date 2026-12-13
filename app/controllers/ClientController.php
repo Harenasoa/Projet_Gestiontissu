@@ -17,7 +17,7 @@ class ClientController {
         $repo = self::repo();
         $q = Flight::request()->query;
 
-        // Paramètres de tri et de recherche lus dans l'adresse (ils y restent)
+       
         $f = [
             'q'   => trim((string)$q->q),
             'tri' => isset(ClientRepository::TRIS[(string)$q->tri]) ? (string)$q->tri : 'id_client',
@@ -43,7 +43,7 @@ class ClientController {
         $client = $repo->trouver($id);
         if (!$client) { self::page404(); return; }
 
-        // Un vendeur ne voit que SES commandes pour ce client
+        
         self::afficher('clients/show', 'Client ' . $client['nom'], [
             'client'    => $client,
             'commandes' => $repo->commandes($id, est_admin() ? null : utilisateur_id()),
@@ -88,6 +88,7 @@ class ClientController {
         }
 
         $id = self::repo()->creer($res['valeurs']);
+        noter_envoi('/clients/' . $id);
         flash('success', 'Client « ' . $res['valeurs']['nom'] . ' » créé avec succès.');
         Flight::redirect('/clients/' . $id);
     }

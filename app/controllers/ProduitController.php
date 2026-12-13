@@ -98,6 +98,7 @@ class ProduitController {
 
     public static function store() {
         Garde::exigerRole(1);
+        if (refuser_doublon()) return;
 
         [$v, $e] = ProduitValidator::valider();
 
@@ -108,6 +109,7 @@ class ProduitController {
         }
 
         $id = ProduitRepository::ajouter($v);
+         noter_envoi('/produits/' . $id);
         flash('success', 'Tissu « ' . $v['nom'] . ' » ajouté.');
         Flight::redirect('/produits/' . $id);
     }

@@ -101,6 +101,12 @@ Flight::route('POST /commandes/@id:[0-9]+/supprimer',                 ['Commande
 Flight::route('GET /profil',               ['ProfilController', 'index']);
 Flight::route('POST /profil',              ['ProfilController', 'modifierInfos']);
 Flight::route('POST /profil/mot-de-passe', ['ProfilController', 'modifierMotDePasse']);
+Flight::route('POST /profil/preferences',  ['ProfilController', 'modifierPreferences']);
+
+// ---------- Test de connexion ----------
+Flight::route('GET /ping', function () {
+    Flight::response()->header('Cache-Control', 'no-store')->status(204);
+});
 
 // ---------- Administration (rôle 1 uniquement) ----------
 Flight::route('GET /admin',                                ['AdminController', 'utilisateurs']);

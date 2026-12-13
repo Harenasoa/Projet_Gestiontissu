@@ -1,6 +1,7 @@
 <div class="top"><h2><?= e($titre) ?></h2></div>
 <div class="panel panel-pad" style="max-width: 680px">
   <form method="post" action="<?= e($action) ?>" novalidate>
+      <?= champ_cle_envoi() ?>
     <?php foreach ([
       'nom'       => ['Nom ou raison sociale *', 'text', 'maxlength="50" required', ''],
       'prenom'    => ['Prénom', 'text', 'maxlength="50"', ''],
