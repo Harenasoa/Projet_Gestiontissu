@@ -77,6 +77,7 @@ class UserService {
         }
 
         if ($this->repo->compterEchecsRecents($email, self::FENETRE_MINUTES) >= self::MAX_ECHECS) {
+            Journal::noter('connexion_bloquee', 'connexion', $email);
             return ['erreur' => 'Trop de tentatives. Patientez ' . self::FENETRE_MINUTES . ' minutes avant de réessayer.'];
         }
 
@@ -89,6 +90,7 @@ class UserService {
 
         // Message neutre : on ne dit pas si c'est l'e-mail ou le mot de passe qui est faux
         $this->repo->noterEchec($email);
+        Journal::noter('connexion_echec', 'connexion', $email);
         return ['erreur' => 'Email ou mot de passe incorrect.'];
     }
 }
