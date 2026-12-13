@@ -1,6 +1,7 @@
 
 PRAGMA foreign_keys = ON;
 
+DROP TABLE IF EXISTS UserPreference;
 DROP TABLE IF EXISTS HistoriqueStatut;
 DROP TABLE IF EXISTS AuditLog;
 DROP TABLE IF EXISTS DemandeJeton;
@@ -34,6 +35,14 @@ CREATE TABLE Utilisateur (
     FOREIGN KEY (id_role) REFERENCES Role(id) ON DELETE RESTRICT
 );
 
+CREATE TABLE UserPreference (
+    id_utilisateur INTEGER PRIMARY KEY,
+    langue TEXT NOT NULL DEFAULT 'fr' CHECK (langue IN ('fr', 'en')),
+    notifications INTEGER NOT NULL DEFAULT 1 CHECK (notifications IN (0, 1)),
+    date_modification DATETIME DEFAULT NULL,
+    FOREIGN KEY (id_utilisateur) REFERENCES Utilisateur(id_utilisateur) ON DELETE CASCADE
+);
+
 CREATE TABLE TentativeConnexion (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     email TEXT NOT NULL,
@@ -41,8 +50,7 @@ CREATE TABLE TentativeConnexion (
 );
 CREATE INDEX idx_tentative_email ON TentativeConnexion(email, date_tentative);
 
--- Jetons envoyés par e-mail (réinitialisation, vérification, changement d'adresse).
--- Seul le hash du jeton est stocké ; il expire et ne sert qu'une fois (utilise_at).
+
 CREATE TABLE Jeton (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_utilisateur INTEGER NOT NULL,

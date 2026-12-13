@@ -6,9 +6,16 @@ $chemin = Flight::request()->url;
 $actif = function ($prefixe) use ($chemin) {
     return strpos($chemin, $prefixe) === 0 ? ' aria-current="page"' : '';
 };
+
+$nbAlertes = 0;
+langue();                                   // charge les préférences en session si besoin
+if ($connecte && !empty($_SESSION['prefs']['notifications'] ?? 1)) {
+    $a = Alertes::toutes();
+    $nbAlertes = $a['stock'] + $a['retard'];
+}
 ?>
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= langue() ?>">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,30 +25,32 @@ $actif = function ($prefixe) use ($chemin) {
   <link rel="stylesheet" href="<?= url('/public/css/bootstrap.min.css') ?>">
   <link rel="stylesheet" href="<?= url('/public/css/app.css') ?>">
 </head>
-<body>
-<a class="skip" href="#contenu">Aller au contenu</a>
+<body data-msg-hors-ligne="<?= e(t('reseau_hors_ligne')) ?>" data-msg-retour="<?= e(t('reseau_retour')) ?>"
+      data-msg-echec="<?= e(t('reseau_echec')) ?>" data-msg-reessayer="<?= e(t('reseau_reessayer')) ?>"
+      data-msg-envoi="<?= e(t('reseau_envoi')) ?>" data-ping="<?= url('/ping') ?>">
+<a class="skip" href="#contenu"><?= e(t('aller_contenu')) ?></a>
 
 <?php if ($connecte): ?>
 <div class="app">
   <nav class="side" aria-label="Navigation principale">
     <a class="brand" href="<?= url('/dashboard') ?>"><span class="logo" aria-hidden="true"></span>Tisstrack</a>
-    <a href="<?= url('/dashboard') ?>"<?= $actif('/dashboard') ?>><span class="dot" aria-hidden="true"></span>Tableau de bord</a>
-    <a href="<?= url('/commandes') ?>"<?= $actif('/commandes') ?>><span class="dot" aria-hidden="true"></span>Commandes</a>
-    <a href="<?= url('/clients') ?>"<?= $actif('/clients') ?>><span class="dot" aria-hidden="true"></span>Clients</a>
-    <a href="<?= url('/produits') ?>"<?= $actif('/produits') ?>><span class="dot" aria-hidden="true"></span>Tissus</a>
+    <a href="<?= url('/dashboard') ?>"<?= $actif('/dashboard') ?>><span class="dot" aria-hidden="true"></span><?= e(t('nav_dashboard')) ?><?php if ($nbAlertes): ?><span class="badge-alerte" title="<?= e(t('alertes')) ?>"><span aria-hidden="true">⚠</span> <?= e(t('badge_alertes', ['n' => $nbAlertes])) ?></span><?php endif; ?></a>
+    <a href="<?= url('/commandes') ?>"<?= $actif('/commandes') ?>><span class="dot" aria-hidden="true"></span><?= e(t('nav_commandes')) ?></a>
+    <a href="<?= url('/clients') ?>"<?= $actif('/clients') ?>><span class="dot" aria-hidden="true"></span><?= e(t('nav_clients')) ?></a>
+    <a href="<?= url('/produits') ?>"<?= $actif('/produits') ?>><span class="dot" aria-hidden="true"></span><?= e(t('nav_tissus')) ?></a>
     <?php if (est_admin()): ?>
-      <span class="side-title">Administration</span>
-      <a href="<?= url('/categories') ?>"<?= $actif('/categories') ?>><span class="dot" aria-hidden="true"></span>Catégories</a>
-      <a href="<?= url('/admin') ?>"<?= strpos($chemin, '/admin/journal') === 0 ? '' : $actif('/admin') ?>><span class="dot" aria-hidden="true"></span>Utilisateurs</a>
-      <a href="<?= url('/corbeille') ?>"<?= $actif('/corbeille') ?>><span class="dot" aria-hidden="true"></span>Corbeille</a>
-      <a href="<?= url('/admin/journal') ?>"<?= $actif('/admin/journal') ?>><span class="dot" aria-hidden="true"></span>Journal</a>
+      <span class="side-title"><?= e(t('nav_admin')) ?></span>
+      <a href="<?= url('/categories') ?>"<?= $actif('/categories') ?>><span class="dot" aria-hidden="true"></span><?= e(t('nav_categories')) ?></a>
+      <a href="<?= url('/admin') ?>"<?= strpos($chemin, '/admin/journal') === 0 ? '' : $actif('/admin') ?>><span class="dot" aria-hidden="true"></span><?= e(t('nav_utilisateurs')) ?></a>
+      <a href="<?= url('/corbeille') ?>"<?= $actif('/corbeille') ?>><span class="dot" aria-hidden="true"></span><?= e(t('nav_corbeille')) ?></a>
+      <a href="<?= url('/admin/journal') ?>"<?= $actif('/admin/journal') ?>><span class="dot" aria-hidden="true"></span><?= e(t('nav_journal')) ?></a>
     <?php endif; ?>
     <div class="side-user">
       <a href="<?= url('/profil') ?>"<?= $actif('/profil') ?>>
         <span class="avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($_SESSION['user']['nom'] ?? '?', 0, 1))) ?></span>
-        <span><?= e($_SESSION['user']['nom'] ?? '') ?><small><?= est_admin() ? 'Administrateur' : 'Vendeur' ?></small></span>
+        <span><?= e($_SESSION['user']['nom'] ?? '') ?><small><?= e(est_admin() ? t('role_admin') : t('role_vendeur')) ?></small></span>
       </a>
-      <a href="<?= url('/deconnexion') ?>" class="logout">Déconnexion</a>
+      <a href="<?= url('/deconnexion') ?>" class="logout"><?= e(t('deconnexion')) ?></a>
     </div>
   </nav>
 
@@ -49,7 +58,7 @@ $actif = function ($prefixe) use ($chemin) {
     <?php if ($ariane): ?>
       <nav aria-label="Fil d'Ariane">
         <ol class="crumbs">
-          <li><a href="<?= url('/dashboard') ?>">Accueil</a></li>
+          <li><a href="<?= url('/dashboard') ?>"><?= e(t('accueil')) ?></a></li>
           <?php foreach ($ariane as $libelle => $lien): ?>
             <li><?php if ($lien): ?><a href="<?= e($lien) ?>"><?= e($libelle) ?></a><?php else: ?><span aria-current="page"><?= e($libelle) ?></span><?php endif; ?></li>
           <?php endforeach; ?>
@@ -58,9 +67,9 @@ $actif = function ($prefixe) use ($chemin) {
     <?php endif; ?>
     <?php if (!email_verifie()): ?>
       <div class="alert-box info" role="status">
-        <span aria-hidden="true">ℹ</span> Votre adresse e-mail n'est pas vérifiée : vous pouvez consulter les données, mais pas les modifier.
+        <span aria-hidden="true">ℹ</span> <?= e(t('email_non_verifie')) ?>
         <form method="post" action="<?= url('/verification/renvoyer') ?>" class="d-inline">
-          <button class="btn btn-sm btn-outline-secondary">Renvoyer le lien</button>
+          <button class="btn btn-sm btn-outline-secondary"><?= e(t('renvoyer_lien')) ?></button>
         </form>
       </div>
     <?php endif; ?>
@@ -74,13 +83,13 @@ $actif = function ($prefixe) use ($chemin) {
 </main>
 <?php endif; ?>
 
-<!-- Messages de retour : texte + icône, les erreurs restent jusqu'à leur fermeture -->
+
 <div id="toasts" role="status" aria-live="polite">
   <?php foreach ($flashs as $f): ?>
     <div class="toast-msg <?= $f['type'] === 'success' ? 'ok' : 'err' ?>" data-auto="<?= $f['type'] === 'success' ? '1' : '0' ?>">
       <span aria-hidden="true"><?= $f['type'] === 'success' ? '✔' : '⚠' ?></span>
       <span><?= e($f['message']) ?></span>
-      <button type="button" class="toast-close" aria-label="Fermer le message">×</button>
+      <button type="button" class="toast-close" aria-label="<?= e(t('fermer_message')) ?>">×</button>
     </div>
   <?php endforeach; ?>
 </div>

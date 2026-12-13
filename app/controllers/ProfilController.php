@@ -1,6 +1,5 @@
 <?php
-// Profil : l'utilisateur modifie SON compte uniquement (identifiant pris dans la session, jamais dans l'URL).
-// Seuls nom, prénom, e-mail et mot de passe sont lus : un champ « id_role » envoyé est ignoré.
+
 class ProfilController {
 
     private static function repo() {
@@ -12,6 +11,7 @@ class ProfilController {
             'infos'        => $infos,
             'erreursInfos' => $erreursInfos,
             'erreursMdp'   => $erreursMdp,
+            'prefs'        => Preferences::lire(utilisateur_id()),
         ], ['Mon profil' => null]);
     }
 
@@ -48,7 +48,7 @@ class ProfilController {
             $e['email'] = 'Cette adresse est déjà utilisée par un autre compte.';
         }
 
-        // Changer d'adresse e-mail exige de confirmer avec le mot de passe actuel
+       
         if (!$e && $v['email'] !== strtolower($u['email'])
             && !password_verify((string)$d->mot_de_passe_actuel, $u['mot_de_passe'])) {
             $e['mot_de_passe_actuel'] = 'Saisissez votre mot de passe actuel pour changer d\'adresse e-mail.';
@@ -60,7 +60,7 @@ class ProfilController {
             return;
         }
 
-        // Nouvelle adresse : on garde l'ancienne tant que la nouvelle n'est pas confirmée par son lien
+       
         $changeEmail = $v['email'] !== strtolower($u['email']);
         $repo->modifierProfil($u['id_utilisateur'], $v['nom'], $v['prenom'] !== '' ? $v['prenom'] : null, $changeEmail ? $u['email'] : $v['email']);
         $_SESSION['user']['nom'] = trim($v['prenom'] . ' ' . $v['nom']);
@@ -106,4 +106,22 @@ class ProfilController {
         flash('success', 'Mot de passe modifié.');
         Flight::redirect('/profil');
     }
+
+public static function modifierPreferences() {
+        Garde::exigerConnexion();
+        $d = Flight::request()->data;
+        $langue = (string)$d->langue;
+        if (!isset(Preferences::LANGUES[$langue])) {
+            flash('danger', 'Langue inconnue : préférences non enregistrées.');
+            Flight::redirect('/profil');
+            return;
+        }
+        $notifications = (string)$d->notifications === '1';
+        Preferences::enregistrer(utilisateur_id(), $langue, $notifications);
+        Preferences::charger();                 // la session suit tout de suite la base
+        flash('success', t('pref_ok'));
+        Flight::redirect('/profil');
+    }
+
+
 }

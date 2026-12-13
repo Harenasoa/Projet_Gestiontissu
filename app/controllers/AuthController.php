@@ -78,6 +78,7 @@ class AuthController {
                 'id_role' => (int) $user['id_role']
             ];
             $_SESSION['derniere_activite'] = time();
+            Preferences::charger(); 
             flash('success', 'Bienvenue ' . $_SESSION['user']['nom'] . ' !');
             Flight::redirect('/dashboard');
             return;

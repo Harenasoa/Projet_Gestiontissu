@@ -1,14 +1,11 @@
 <?php
-// Petites fonctions utiles pour les contrôleurs et les vues
 
-// Protège l'affichage (évite l'injection de HTML/JS)
 if (!function_exists('e')) {
     function e($valeur) {
         return htmlspecialchars((string)$valeur, ENT_QUOTES, 'UTF-8');
     }
 }
 
-// Construit un lien correct même si le projet est dans un sous-dossier (ex: /Projet_Gestiontissu)
 if (!function_exists('url')) {
     function url($chemin) {
         $base = Flight::get('flight.base_url');
@@ -30,15 +27,37 @@ function est_admin() {
     return (int)($_SESSION['user']['id_role'] ?? 0) === 1;
 }
 
-// ---------- Rendu d'une page dans le layout ----------
+// ---------- Langue et traductions ----------
 
-// $ariane : fil d'Ariane, ex. ['Clients' => '/clients', 'Détail' => null]
+
+function langue() {
+    if (!isset($_SESSION['prefs']) && utilisateur_id()) {
+        Preferences::charger();
+    }
+    $l = $_SESSION['prefs']['langue'] ?? 'fr';
+    return isset(Preferences::LANGUES[$l]) ? $l : 'fr';
+}
+
+
+function t($cle, array $params = []) {
+    static $textes = [];
+    foreach (['fr', langue()] as $l) {
+        if (!isset($textes[$l])) $textes[$l] = require __DIR__ . '/lang/' . $l . '.php';
+    }
+    $texte = $textes[langue()][$cle] ?? $textes['fr'][$cle] ?? $cle;
+    foreach ($params as $k => $v) {
+        $texte = str_replace('{' . $k . '}', (string)$v, $texte);
+    }
+    return $texte;
+}
+
+
 function afficher($vue, $titre, $donnees = [], $ariane = []) {
     Flight::render($vue, $donnees, 'contenu');
     Flight::render('layout', ['titre' => $titre, 'ariane' => $ariane]);
 }
 
-// Page d'erreur avec le bon code HTTP (403, 404, 500)
+
 function page_erreur($code) {
     $titres = [403 => 'Accès refusé', 404 => 'Page introuvable', 500 => 'Erreur'];
     Flight::response()->status($code);
@@ -59,12 +78,12 @@ function lire_flash() {
 
 // ---------- Retour vers une liste avec ses filtres ----------
 
-// Mémorise l'adresse complète d'une liste (tri, recherche, page) ...
+
 function memoriser_liste($cle) {
     $_SESSION['listes'][$cle] = Flight::request()->url;
 }
 
-// ... pour que le bouton « Retour » y ramène sans perdre les filtres
+
 function url_liste($cle, $defaut) {
     if (!empty($_SESSION['listes'][$cle])) {
         $base = rtrim((string)Flight::get('flight.base_url'), '/');
@@ -74,7 +93,7 @@ function url_liste($cle, $defaut) {
     return url($defaut);
 }
 
-// Redirige vers la liste mémorisée (avec ses filtres)
+
 function rediriger_liste($cle, $defaut) {
     Flight::redirect($_SESSION['listes'][$cle] ?? $defaut);
 }
@@ -85,7 +104,7 @@ function classe_invalide($erreurs, $champ) {
     return isset($erreurs[$champ]) ? 'is-invalid' : '';
 }
 
-// Message d'erreur affiché juste sous le champ concerné
+
 function erreur_champ($erreurs, $champ) {
     if (!isset($erreurs[$champ])) return '';
     return '<div class="invalid-feedback d-block" id="err-' . e($champ) . '">⚠ ' . e($erreurs[$champ]) . '</div>';
@@ -166,7 +185,7 @@ function th_tri($chemin, array $f, $colonne, $libelle, $classe = '') {
          . e($libelle) . $fleche . '</a></th>';
 }
 
-// Pagination réutilisable
+
 function pagination($chemin, array $f, $page, $nbPages) {
     if ($nbPages <= 1) return '';
     $html = '<nav aria-label="Pagination"><ul class="pagination justify-content-center flex-wrap mt-3">';
@@ -195,13 +214,13 @@ function envoyer_mail($destinataire, $sujet, $corps) {
     @file_put_contents(__DIR__ . '/../storage/logs/mails.log', $ligne, FILE_APPEND);
 }
 
-// Lien complet (http://hote/...) à mettre dans un e-mail
+
 function lien_absolu($chemin) {
     $req = Flight::request();
     return $req->scheme . '://' . $req->host . url($chemin);
 }
 
-// L'adresse e-mail de l'utilisateur connecté est-elle vérifiée ? (lue en base : toujours à jour)
+
 function email_verifie() {
     static $cache = [];
     $id = utilisateur_id();
@@ -211,4 +230,28 @@ function email_verifie() {
         $cache[$id] = (bool) $st->fetchColumn();
     }
     return $cache[$id];
+}
+
+function champ_cle_envoi() {
+    return '<input type="hidden" name="cle_envoi" value="' . bin2hex(random_bytes(16)) . '">';
+}
+
+function envoi_deja_fait() {
+    $cle = (string)Flight::request()->data->cle_envoi;
+    return preg_match('/^[0-9a-f]{32}$/', $cle) ? ($_SESSION['envois'][$cle] ?? null) : null;
+}
+
+function noter_envoi($urlCree) {
+    $cle = (string)Flight::request()->data->cle_envoi;
+    if (!preg_match('/^[0-9a-f]{32}$/', $cle)) return;
+    $_SESSION['envois'][$cle] = $urlCree;
+    $_SESSION['envois'] = array_slice($_SESSION['envois'], -50, null, true);   // on garde les 50 dernières
+}
+
+function refuser_doublon() {
+    $url = envoi_deja_fait();
+    if ($url === null) return false;
+    flash('success', t('deja_enregistre'));
+    Flight::redirect($url);
+    return true;
 }
