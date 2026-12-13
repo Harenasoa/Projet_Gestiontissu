@@ -20,6 +20,7 @@ $liste = function ($nom, $label, $options, $cle, $libelle, $obligatoire) use ($v
 <div class="top"><h2><?= e($titre) ?></h2></div>
 <div class="panel panel-pad" style="max-width: 760px">
   <form method="post" action="<?= e($action) ?>" novalidate>
+      <?= champ_cle_envoi() ?>
     <div class="mb-3"><?= $champ('nom', 'Nom du tissu *', '', 'maxlength="80" required') ?></div>
     <div class="row g-3 mb-3">
       <div class="col-md-4"><?= $liste('id_category', 'Catégorie *', $categories, 'id_categorie', 'nom', true) ?></div>
