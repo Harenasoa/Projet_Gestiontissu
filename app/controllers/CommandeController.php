@@ -146,6 +146,7 @@ class CommandeController {
             'lignes'     => self::repo()->lignes($id),
             'modifiable' => CommandeService::peutModifier($commande),
             'actions'    => CommandeService::actionsPossibles($commande),
+            'historique' => self::repo()->historique($id),
             'produits'   => ProduitRepository::actifs(),
             'ancienne'   => $ancienne,
             'retour'     => url_liste('commandes', '/commandes'),
@@ -244,6 +245,7 @@ class CommandeController {
         }
 
         self::repo()->supprimer($id);
+        Journal::noter('suppression_logique', 'commande #' . $id, $commande['numero_commande']);
         flash('success', "Commande {$commande['numero_commande']} placée dans la corbeille.");
         rediriger_liste('commandes', '/commandes');
     }

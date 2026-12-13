@@ -1,6 +1,9 @@
 <?php
+// Toutes les actions de ce contrôleur sont réservées à l'administrateur (rôle 1),
+// vérifié côté serveur au début de chaque méthode.
 class AdminController {
 
+    // ---------- Utilisateurs et rôles ----------
 
     public static function utilisateurs() {
         Garde::exigerRole(1);
@@ -22,9 +25,39 @@ class AdminController {
             flash('danger', 'Vous ne pouvez pas changer votre propre rôle (risque de perdre l\'accès administrateur).');
         } else {
             $repo->changerRole($id, $role);
+            Journal::noter('changement_role', 'utilisateur #' . $id, "{$u['id_role']} -> $role");
             flash('success', "Rôle de {$u['nom']} mis à jour.");
         }
         Flight::redirect('/admin');
+    }
+
+    // ---------- Journal des actions sensibles ----------
+
+    public static function journal() {
+        Garde::exigerRole(1);
+        $q = Flight::request()->query;
+        $date = function ($v) {
+            $v = (string)$v;
+            return preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) && strtotime($v) ? $v : '';
+        };
+        $f = [
+            'action' => isset(Journal::ACTIONS[(string)$q->action]) ? (string)$q->action : '',
+            'user'   => (int)$q->user,
+            'du'     => $date($q->du),
+            'au'     => $date($q->au),
+        ];
+        $total = Journal::compter($f);
+        $nbPages = max(1, (int)ceil($total / Journal::PAR_PAGE));
+        $page = min(max(1, (int)$q->page), $nbPages);
+
+        afficher('admin/journal', 'Journal', [
+            'lignes'       => Journal::lister($f, $page),
+            'total'        => $total,
+            'f'            => $f,
+            'page'         => $page,
+            'nbPages'      => $nbPages,
+            'utilisateurs' => (new UserRepository(Flight::db()))->lister(),
+        ], ['Journal' => null]);
     }
 
     // ---------- Catégories ----------
@@ -97,6 +130,7 @@ class AdminController {
             flash('danger', "« {$c['nom']} » n'a pas été supprimée : $n tissu(s) l'utilisent (corbeille comprise). Changez-les de catégorie d'abord.");
         } else {
             $repo->supprimer($id);
+            Journal::noter('suppression_definitive', 'categorie #' . $id, $c['nom']);
             flash('success', "Catégorie « {$c['nom']} » supprimée.");
         }
         Flight::redirect('/categories');
@@ -113,51 +147,23 @@ class AdminController {
         ], ['Corbeille' => null]);
     }
 
-
-
-     public static function restaurer($type, $id) {
+    public static function restaurer($type, $id) {
         Garde::exigerRole(1);
-        $db = Flight::db();
-
-        if ($type === 'client') {
-            $repo = new ClientRepository($db);
-            $c = $repo->trouverMemeSupprime($id);
-            if (!$c || !$c['deleted_at']) { page_erreur(404); return; }
-            $repo->restaurer($id);
-            Journal::noter('restauration', 'client #' . $id, $c['nom']);
-            flash('success', "Client « {$c['nom']} » restauré. Ses commandes supprimées restent dans la corbeille.");
-        } elseif ($type === 'produit') {
-            $p = ProduitRepository::trouverMemeSupprime($id);
-            if (!$p || !$p['deleted_at']) { page_erreur(404); return; }
-            ProduitRepository::restaurer($id);
-            Journal::noter('restauration', 'produit #' . $id, $p['nom']);
-            flash('success', "Tissu « {$p['nom']} » restauré : il apparaît de nouveau dans les listes.");
-        } elseif ($type === 'commande') {
-            $repo = new CommandeRepository($db);
-            $k = $repo->trouverMemeSupprime($id);
-            if (!$k || !$k['deleted_at']) { page_erreur(404); return; }
-            $clients = new ClientRepository($db);
-            $client = $clients->trouverMemeSupprime($k['id_customer']);
-
-            $db->beginTransaction();             // les deux restaurations ensemble, ou aucune
-            $repo->restaurer($id);
-            Journal::noter('restauration', 'commande #' . $id, $k['numero_commande']);
-            $message = "Commande {$k['numero_commande']} restaurée.";
-            if ($client && $client['deleted_at']) {
-                $clients->restaurer($client['id_client']);
-                Journal::noter('restauration', 'client #' . $client['id_client'], $client['nom'] . ' (avec la commande ' . $k['numero_commande'] . ')');
-                $message .= " Son client « {$client['nom']} » était dans la corbeille : il a été restauré aussi.";
-            }
-            $db->commit();
-            flash('success', $message);
-        } else {
-            page_erreur(404);
-            return;
+        switch ($type) {
+            case 'client':   (new ClientRepository(Flight::db()))->restaurer($id); break;
+            case 'produit':  ProduitRepository::restaurer($id); break;
+            case 'commande': (new CommandeRepository(Flight::db()))->restaurer($id); break;
+            default: page_erreur(404); return;
         }
+        Journal::noter('restauration', "$type #$id");
+        flash('success', 'Élément restauré : il apparaît de nouveau dans les listes.');
         Flight::redirect('/corbeille');
     }
 
-    
+    // Règle choisie pour les données liées :
+    //  - client ou tissu présent dans une commande  -> BLOCAGE (l'historique des ventes doit rester juste)
+    //  - commande -> ses lignes sont supprimées avec elle (CASCADE), le stock n'est pas touché
+    //    (seules les commandes brouillon ou annulées peuvent être dans la corbeille)
     public static function supprimerDefinitivement($type, $id) {
         Garde::exigerRole(1);
 
@@ -170,6 +176,7 @@ class AdminController {
                 flash('danger', "« {$c['nom']} » ne peut pas être effacé définitivement : il apparaît dans $n commande(s). Il reste dans la corbeille.");
             } else {
                 $repo->supprimerDefinitivement($id);
+                Journal::noter('suppression_definitive', 'client #' . $id, $c['nom']);
                 flash('success', "Client « {$c['nom']} » effacé définitivement.");
             }
         } elseif ($type === 'produit') {
@@ -180,6 +187,7 @@ class AdminController {
                 flash('danger', "« {$p['nom']} » ne peut pas être effacé définitivement : il apparaît dans $n ligne(s) de commande. Il reste dans la corbeille.");
             } else {
                 ProduitRepository::supprimerDefinitivement($id);
+                Journal::noter('suppression_definitive', 'produit #' . $id, $p['nom']);
                 flash('success', "Tissu « {$p['nom']} » effacé définitivement.");
             }
         } elseif ($type === 'commande') {
@@ -187,6 +195,7 @@ class AdminController {
             $k = $repo->trouverMemeSupprime($id);
             if (!$k || !$k['deleted_at']) { page_erreur(404); return; }
             $repo->supprimerDefinitivement($id);
+            Journal::noter('suppression_definitive', 'commande #' . $id, $k['numero_commande']);
             flash('success', "Commande {$k['numero_commande']} et ses lignes effacées définitivement.");
         } else {
             page_erreur(404);

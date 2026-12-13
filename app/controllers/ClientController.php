@@ -135,6 +135,7 @@ class ClientController {
         }
 
         $repo->supprimer($id);
+        Journal::noter('suppression_logique', 'client #' . $id, $client['nom']);
         flash('success', "Client « {$client['nom']} » placé dans la corbeille. Ses commandes passées sont conservées.");
         rediriger_liste('clients', '/clients');
     }

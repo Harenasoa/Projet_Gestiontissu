@@ -163,6 +163,7 @@ class ProduitController {
         }
 
         ProduitRepository::supprimer($id);
+        Journal::noter('suppression_logique', 'produit #' . $id, $p['nom']);
         flash('success', "Tissu « {$p['nom']} » placé dans la corbeille.");
         rediriger_liste('produits', '/produits');
     }
