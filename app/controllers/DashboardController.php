@@ -1,8 +1,5 @@
 <?php
-// Tableau de bord : 3 indicateurs, une période, un graphique, une alerte de stock.
-// Les indicateurs utilisent CommandeRepository::totaux(), donc EXACTEMENT les mêmes
-// filtres que la liste des commandes : chaque chiffre est un lien vers la liste
-// correspondante, qui affiche le même total en pied de tableau.
+
 class DashboardController {
 
     const PERIODES = [
@@ -23,7 +20,7 @@ class DashboardController {
         $vendeur = est_admin() ? null : utilisateur_id();
         $aujourdhui = date('Y-m-d');
 
-        // Les trois filtres ci-dessous sont aussi ceux des liens vers /commandes
+       
         $fJour    = ['du' => $aujourdhui, 'au' => $aujourdhui];
         $fCa      = ['statut' => 'ca', 'du' => $du, 'au' => $au];
         $fAttente = ['statut' => 'en_cours'];
@@ -41,6 +38,8 @@ class DashboardController {
             'fAttente'  => $fAttente,
             'serie'     => self::serie($du, $au, $vendeur),
             'stockBas'  => ProduitRepository::stockBas(5),
+            'alertes'   => Alertes::toutes(),       
+            'joursRetard' => CommandeRepository::JOURS_RETARD,
             'genereLe'  => date('d/m/Y H:i'),
         ]);
     }
@@ -59,8 +58,7 @@ class DashboardController {
         }
     }
 
-    // Chiffre d'affaires par jour (ou par mois si la période dépasse 62 jours).
-    // Même règle que l'indicateur : statuts validée + livrée, commandes non supprimées.
+    
     private static function serie($du, $au, $vendeur) {
         $parMois = (strtotime($au) - strtotime($du)) / 86400 > 62;
         $format = $parMois ? '%Y-%m' : '%Y-%m-%d';
@@ -78,7 +76,7 @@ class DashboardController {
         $valeurs = [];
         foreach ($st->fetchAll() as $r) $valeurs[$r['periode']] = (float)$r['ca'];
 
-        // Toutes les périodes, même vides (une barre à 0 reste visible comme un « trou »)
+        
         $serie = [];
         $t = strtotime($parMois ? date('Y-m-01', strtotime($du)) : $du);
         while ($t <= strtotime($au)) {

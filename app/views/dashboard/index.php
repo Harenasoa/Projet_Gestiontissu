@@ -12,15 +12,15 @@ $abrege = function ($v) { return $v >= 1000000 ? round($v / 1000000, 1) . ' M' :
 ?>
 <div class="top">
   <div>
-    <h2>Bonjour <?= e($_SESSION['user']['nom']) ?></h2>
-    <p class="muted mb-0"><?= est_admin() ? 'Vue de toute la boutique.' : 'Vos ventes uniquement.' ?> Chiffres calculés le <?= e($genereLe) ?>.</p>
+    <h2><?= e(t('bonjour', ['nom' => $_SESSION['user']['nom']])) ?></h2>
+    <p class="muted mb-0"><?= e(est_admin() ? t('vue_boutique') : t('vue_vendeur')) ?> <?= e(t('calcules_le', ['date' => $genereLe])) ?></p>
   </div>
-  <a href="<?= url('/commandes/nouvelle') ?>" class="btn btn-primary">+ Nouvelle commande</a>
+  <a href="<?= url('/commandes/nouvelle') ?>" class="btn btn-primary"><?= e(t('nouvelle_commande')) ?></a>
 </div>
 
 <form method="get" action="<?= url('/dashboard') ?>" class="filters">
   <div>
-    <label class="form-label" for="periode">Période</label>
+    <label class="form-label" for="periode"><?= e(t('periode')) ?></label>
     <select id="periode" name="periode" class="form-select" data-auto-submit>
       <?php foreach ($periodes as $cle => $libelle): ?>
         <option value="<?= $cle ?>" <?= $periode === $cle ? 'selected' : '' ?>><?= e($libelle) ?></option>
@@ -36,25 +36,25 @@ $abrege = function ($v) { return $v >= 1000000 ? round($v / 1000000, 1) . ' M' :
 
 <div class="kpis">
   <a class="kpi" href="<?= e($lien($fJour)) ?>">
-    <div class="lab">Commandes du jour</div>
+    <div class="lab"><?= e(t('kpi_jour')) ?></div>
     <div class="val"><?= (int)$jour['nb'] ?></div>
-    <div class="sub">Aujourd'hui (<?= date('d/m/Y') ?>), tous statuts · <?= format_ar($jour['montant']) ?> → voir la liste</div>
+    <div class="sub">Aujourd'hui (<?= date('d/m/Y') ?>), tous statuts · <?= format_ar($jour['montant']) ?> → <?= e(t('voir_liste')) ?></div>
   </a>
   <a class="kpi" href="<?= e($lien($fCa)) ?>">
-    <div class="lab">Chiffre d'affaires</div>
+    <div class="lab"><?= e(t('kpi_ca')) ?></div>
     <div class="val"><?= format_ar($ca['montant']) ?></div>
-    <div class="sub">Du <?= format_date($du, false) ?> au <?= format_date($au, false) ?> · <?= (int)$ca['nb'] ?> commandes validées ou livrées → voir la liste</div>
+    <div class="sub">Du <?= format_date($du, false) ?> au <?= format_date($au, false) ?> · <?= (int)$ca['nb'] ?> commandes validées ou livrées → <?= e(t('voir_liste')) ?></div>
   </a>
   <a class="kpi" href="<?= e($lien($fAttente)) ?>">
-    <div class="lab">Commandes en attente</div>
+    <div class="lab"><?= e(t('kpi_attente')) ?></div>
     <div class="val"><?= (int)$attente['nb'] ?></div>
-    <div class="sub">Brouillons + validées non livrées (toutes dates) · <?= format_ar($attente['montant']) ?> → voir la liste</div>
+    <div class="sub">Brouillons + validées non livrées (toutes dates) · <?= format_ar($attente['montant']) ?> → <?= e(t('voir_liste')) ?></div>
   </a>
 </div>
 
 <div class="cols">
   <div class="panel panel-pad">
-    <h3 class="h5 mb-1">Évolution du chiffre d'affaires</h3>
+    <h3 class="h5 mb-1"><?= e(t('evolution_ca')) ?></h3>
     <p class="muted small">Par <?= $serie['parMois'] ? 'mois' : 'jour' ?>, commandes validées et livrées. La somme des barres est égale à l'indicateur « Chiffre d'affaires ».</p>
     <svg class="chart" viewBox="0 0 <?= $L ?> <?= $H ?>" role="img" aria-label="Chiffre d'affaires par <?= $serie['parMois'] ? 'mois' : 'jour' ?> du <?= format_date($du, false) ?> au <?= format_date($au, false) ?>">
       <?php foreach ([0, 0.5, 1] as $r): $y = $echelle($max * $r); ?>
@@ -75,25 +75,42 @@ $abrege = function ($v) { return $v >= 1000000 ? round($v / 1000000, 1) . ' M' :
   </div>
 
   <div class="panel panel-pad">
-    <h3 class="h5">Alertes de stock</h3>
-    <?php if (!$stockBas): ?>
-      <p class="muted mb-0">✔ Aucun tissu sous son seuil d'alerte.</p>
-    <?php else: ?>
-      <ul class="list-unstyled mb-3">
-        <?php foreach ($stockBas as $p): ?>
-          <li class="mb-2"><span class="tag t-low">⚠ stock bas</span>
-            <a href="<?= url('/produits/' . $p['id_produit']) ?>"><?= e($p['nom']) ?></a>
-            <span class="muted small">— <?= format_m($p['quantite_stock']) ?> (seuil <?= format_m($p['seuil_alerte']) ?>)</span></li>
-        <?php endforeach; ?>
-      </ul>
-      <a href="<?= url('/produits?stock_bas=1') ?>">Voir tous les tissus en stock bas</a>
+    <h3 class="h5"><?= e(t('alertes')) ?></h3>
+    <?php if (!$alertes['stock'] && !$alertes['retard']): ?>
+      <p class="alerte ok"><span class="ico" aria-hidden="true">✔</span><span><?= e(t('aucune_alerte')) ?></span></p>
+    <?php endif; ?>
+
+    <?php if ($alertes['stock']): ?>
+      <div class="alerte" role="status">
+        <span class="ico" aria-hidden="true">⚠</span>
+        <div>
+          <strong><?= e(t('alerte_stock_titre')) ?></strong> — <?= e(t('alerte_stock_texte', ['n' => $alertes['stock']])) ?>
+          <ul class="list-unstyled small my-1">
+            <?php foreach ($stockBas as $p): ?>
+              <li><a href="<?= url('/produits/' . $p['id_produit']) ?>"><?= e($p['nom']) ?></a>
+                — <?= format_m($p['quantite_stock']) ?> / <?= format_m($p['seuil_alerte']) ?></li>
+            <?php endforeach; ?>
+          </ul>
+          <a href="<?= url('/produits?stock_bas=1') ?>"><?= e(t('alerte_stock_lien')) ?> →</a>
+        </div>
+      </div>
+    <?php endif; ?>
+
+    <?php if ($alertes['retard']): ?>
+      <div class="alerte" role="status">
+        <span class="ico" aria-hidden="true">⏰</span>
+        <div>
+          <strong><?= e(t('alerte_retard_titre')) ?></strong> — <?= e(t('alerte_retard_texte', ['n' => $alertes['retard'], 'j' => $joursRetard])) ?><br>
+          <a href="<?= url('/commandes?retard=1') ?>"><?= e(t('alerte_retard_lien')) ?> →</a>
+        </div>
+      </div>
     <?php endif; ?>
     <hr>
-    <h3 class="h6">Raccourcis</h3>
+    <h3 class="h6"><?= e(t('raccourcis')) ?></h3>
     <div class="d-grid gap-2">
-      <a href="<?= url('/commandes?statut=brouillon') ?>" class="btn btn-outline-secondary">Brouillons à valider</a>
-      <a href="<?= url('/commandes?statut=validee') ?>" class="btn btn-outline-secondary">Commandes à livrer</a>
-      <a href="<?= url('/clients/nouveau') ?>" class="btn btn-outline-secondary">Ajouter un client</a>
+      <a href="<?= url('/commandes?statut=brouillon') ?>" class="btn btn-outline-secondary"><?= e(t('brouillons_valider')) ?></a>
+      <a href="<?= url('/commandes?statut=validee') ?>" class="btn btn-outline-secondary"><?= e(t('commandes_livrer')) ?></a>
+      <a href="<?= url('/clients/nouveau') ?>" class="btn btn-outline-secondary"><?= e(t('ajouter_client')) ?></a>
     </div>
   </div>
 </div>
