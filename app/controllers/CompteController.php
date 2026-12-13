@@ -1,13 +1,16 @@
 <?php
+// Sécurité du compte : mot de passe oublié et vérification de l'adresse e-mail.
+// Les e-mails sont simulés : le lien est écrit dans storage/logs/mails.log.
 class CompteController {
 
-    const VALIDITE_RESET_MIN = 30;     
-    const VALIDITE_VERIF_MIN = 1440;   
+    const VALIDITE_RESET_MIN = 30;     // le lien de réinitialisation vit 30 minutes
+    const VALIDITE_VERIF_MIN = 1440;   // le lien de vérification vit 24 heures
 
     private static function repo() {
         return new UserRepository(Flight::db());
     }
 
+    // ---------- MOT DE PASSE OUBLIÉ ----------
 
     public static function afficherDemande() {
         afficher('auth/mot_de_passe_oublie', 'Mot de passe oublié', ['erreur' => '', 'email' => '']);
@@ -20,6 +23,7 @@ class CompteController {
             afficher('auth/mot_de_passe_oublie', 'Mot de passe oublié', ['erreur' => 'Saisissez votre adresse e-mail.', 'email' => '']);
             return;
         }
+        // Limite par adresse, appliquée aussi aux adresses inconnues : rien ne trahit l'existence d'un compte
         if (Jeton::tropDeDemandes($email, 'reset')) {
             afficher('auth/mot_de_passe_oublie', 'Mot de passe oublié', [
                 'erreur' => 'Trop de demandes. Patientez ' . Jeton::FENETRE_MINUTES . ' minutes avant de réessayer.',
@@ -38,6 +42,7 @@ class CompteController {
                 . lien_absolu('/reinitialiser/' . $jeton));
         }
 
+        // Même message que le compte existe ou non
         flash('success', 'Si un compte existe avec cette adresse, un lien de réinitialisation vient d\'être envoyé.');
         Flight::redirect('/connexion');
     }
@@ -77,7 +82,9 @@ class CompteController {
         Flight::redirect('/connexion');
     }
 
+    // ---------- VÉRIFICATION DE L'ADRESSE E-MAIL ----------
 
+    // Appelée à l'inscription et au renvoi
     public static function envoyerVerification(array $user) {
         Jeton::invalider($user['id_utilisateur'], 'verif');
         $jeton = Jeton::creer($user['id_utilisateur'], 'verif', self::VALIDITE_VERIF_MIN);

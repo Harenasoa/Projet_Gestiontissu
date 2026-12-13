@@ -1,6 +1,9 @@
 <?php
+// Jetons à usage unique envoyés par e-mail : 'reset' (mot de passe oublié),
+// 'verif' (vérification de l'e-mail), 'email' (changement d'adresse).
+// En base : seulement le HASH du jeton. Le vrai jeton n'existe que dans le lien envoyé.
 class Jeton {
-    const MAX_DEMANDES = 3;      
+    const MAX_DEMANDES = 3;      // demandes autorisées ...
     const FENETRE_MINUTES = 15;  // ... sur cette durée, par adresse
 
     // Crée un jeton et renvoie sa valeur en clair (pour le lien)

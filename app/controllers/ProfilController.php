@@ -60,10 +60,20 @@ class ProfilController {
             return;
         }
 
-        $repo->modifierProfil($u['id_utilisateur'], $v['nom'], $v['prenom'] !== '' ? $v['prenom'] : null, $v['email']);
+        // Nouvelle adresse : on garde l'ancienne tant que la nouvelle n'est pas confirmée par son lien
+        $changeEmail = $v['email'] !== strtolower($u['email']);
+        $repo->modifierProfil($u['id_utilisateur'], $v['nom'], $v['prenom'] !== '' ? $v['prenom'] : null, $changeEmail ? $u['email'] : $v['email']);
         $_SESSION['user']['nom'] = trim($v['prenom'] . ' ' . $v['nom']);
-        $_SESSION['user']['email'] = $v['email'];
-        flash('success', 'Profil mis à jour.');
+
+        if ($changeEmail) {
+            Jeton::invalider($u['id_utilisateur'], 'email');
+            $jeton = Jeton::creer($u['id_utilisateur'], 'email', CompteController::VALIDITE_VERIF_MIN, $v['email']);
+            envoyer_mail($v['email'], 'Confirmez votre nouvelle adresse Tisstrack',
+                "Pour confirmer cette adresse (lien valable 24 heures) :\n" . lien_absolu('/verifier-email/' . $jeton));
+            flash('success', 'Profil mis à jour. Un lien a été envoyé à ' . $v['email'] . ' : votre adresse actuelle reste active jusqu\'à sa confirmation.');
+        } else {
+            flash('success', 'Profil mis à jour.');
+        }
         Flight::redirect('/profil');
     }
 

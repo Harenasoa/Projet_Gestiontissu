@@ -188,16 +188,20 @@ function pagination($chemin, array $f, $page, $nbPages) {
     return $html . '</ul></nav>';
 }
 
+// ---------- E-mails (envoi SIMULÉ : écrits dans storage/logs/mails.log) ----------
+
 function envoyer_mail($destinataire, $sujet, $corps) {
     $ligne = '[' . date('Y-m-d H:i:s') . "] À : $destinataire | Sujet : $sujet\n$corps\n---\n";
     @file_put_contents(__DIR__ . '/../storage/logs/mails.log', $ligne, FILE_APPEND);
 }
 
+// Lien complet (http://hote/...) à mettre dans un e-mail
 function lien_absolu($chemin) {
     $req = Flight::request();
     return $req->scheme . '://' . $req->host . url($chemin);
 }
 
+// L'adresse e-mail de l'utilisateur connecté est-elle vérifiée ? (lue en base : toujours à jour)
 function email_verifie() {
     static $cache = [];
     $id = utilisateur_id();

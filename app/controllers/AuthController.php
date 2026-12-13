@@ -36,7 +36,10 @@ class AuthController {
             return;
         }
 
-        flash('success', 'Compte créé. Vous pouvez maintenant vous connecter.');
+        // E-mail de vérification (envoi simulé) : l'accès reste limité tant que le lien n'est pas ouvert
+        CompteController::envoyerVerification((new UserRepository(Flight::db()))->trouverParEmail($valeurs['email']));
+
+        flash('success', 'Compte créé. Un lien de vérification a été envoyé à votre adresse (voir README). Vous pouvez vous connecter.');
         Flight::redirect('/connexion');
     }
 

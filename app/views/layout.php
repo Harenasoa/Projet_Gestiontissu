@@ -32,8 +32,9 @@ $actif = function ($prefixe) use ($chemin) {
     <?php if (est_admin()): ?>
       <span class="side-title">Administration</span>
       <a href="<?= url('/categories') ?>"<?= $actif('/categories') ?>><span class="dot" aria-hidden="true"></span>Catégories</a>
-      <a href="<?= url('/admin') ?>"<?= $actif('/admin') ?>><span class="dot" aria-hidden="true"></span>Utilisateurs</a>
+      <a href="<?= url('/admin') ?>"<?= strpos($chemin, '/admin/journal') === 0 ? '' : $actif('/admin') ?>><span class="dot" aria-hidden="true"></span>Utilisateurs</a>
       <a href="<?= url('/corbeille') ?>"<?= $actif('/corbeille') ?>><span class="dot" aria-hidden="true"></span>Corbeille</a>
+      <a href="<?= url('/admin/journal') ?>"<?= $actif('/admin/journal') ?>><span class="dot" aria-hidden="true"></span>Journal</a>
     <?php endif; ?>
     <div class="side-user">
       <a href="<?= url('/profil') ?>"<?= $actif('/profil') ?>>
@@ -54,6 +55,14 @@ $actif = function ($prefixe) use ($chemin) {
           <?php endforeach; ?>
         </ol>
       </nav>
+    <?php endif; ?>
+    <?php if (!email_verifie()): ?>
+      <div class="alert-box info" role="status">
+        <span aria-hidden="true">ℹ</span> Votre adresse e-mail n'est pas vérifiée : vous pouvez consulter les données, mais pas les modifier.
+        <form method="post" action="<?= url('/verification/renvoyer') ?>" class="d-inline">
+          <button class="btn btn-sm btn-outline-secondary">Renvoyer le lien</button>
+        </form>
+      </div>
     <?php endif; ?>
     <?= $contenu ?>
   </main>

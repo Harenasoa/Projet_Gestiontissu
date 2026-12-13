@@ -29,6 +29,22 @@ Flight::map('error', function (Throwable $ex) {
     Flight::response()->clearBody()->status(500)->write($html)->send();
 });
 
+// ---------- Adresse e-mail non vérifiée : lecture seule ----------
+// Tant que l'adresse n'est pas vérifiée, toute action d'écriture (POST) et tout formulaire de
+// création sont refusés, sauf le profil et le renvoi du lien. Consulter les listes reste possible.
+Flight::before('start', function () {
+    if (!Garde::estConnecte()) return;
+    $req = Flight::request();
+    $chemin = parse_url($req->url, PHP_URL_PATH);
+    $ecriture = $req->method === 'POST' || preg_match('#/(nouveau|nouvelle)$#', $chemin);
+    $autorise = strpos($chemin, '/profil') === 0 || strpos($chemin, '/verification') === 0;
+    if ($ecriture && !$autorise && !email_verifie()) {
+        flash('danger', 'Vérifiez votre adresse e-mail pour utiliser cette fonction (lien envoyé à l\'inscription).');
+        Flight::redirect('/profil');
+        exit;
+    }
+});
+
 // ---------- Accueil ----------
 Flight::route('GET /', function () {
     Flight::redirect(Garde::estConnecte() ? '/dashboard' : '/connexion');
@@ -41,6 +57,7 @@ Flight::route('GET /connexion', ['AuthController', 'afficherConnexion']);
 Flight::route('POST /connexion', ['AuthController', 'traiterConnexion']);
 Flight::route('GET /deconnexion', ['AuthController', 'deconnecter']);
 
+// Mot de passe oublié et vérification de l'e-mail
 Flight::route('GET /mot-de-passe-oublie',                  ['CompteController', 'afficherDemande']);
 Flight::route('POST /mot-de-passe-oublie',                 ['CompteController', 'traiterDemande']);
 Flight::route('GET /reinitialiser/@jeton:[0-9a-f]{64}',    ['CompteController', 'afficherReinitialisation']);
@@ -88,6 +105,8 @@ Flight::route('POST /profil/mot-de-passe', ['ProfilController', 'modifierMotDePa
 // ---------- Administration (rôle 1 uniquement) ----------
 Flight::route('GET /admin',                                ['AdminController', 'utilisateurs']);
 Flight::route('POST /admin/utilisateurs/@id:[0-9]+/role',  ['AdminController', 'changerRole']);
+
+Flight::route('GET /admin/journal',                        ['AdminController', 'journal']);
 
 Flight::route('GET /categories',                            ['AdminController', 'categories']);
 Flight::route('POST /categories',                           ['AdminController', 'ajouterCategorie']);
