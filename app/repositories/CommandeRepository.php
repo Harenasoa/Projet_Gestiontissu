@@ -200,6 +200,25 @@ class CommandeRepository {
                  ->execute([$statut, date('Y-m-d H:i:s'), $id]);
     }
 
+    // ---------- Historique des statuts ----------
+
+    public function noterHistorique($idCommande, $ancien, $nouveau, $idUser) {
+        $this->db->prepare(
+            "INSERT INTO HistoriqueStatut (id_commande, ancien_statut, nouveau_statut, id_utilisateur, date_changement) VALUES (?, ?, ?, ?, ?)"
+        )->execute([$idCommande, $ancien, $nouveau, $idUser, date('Y-m-d H:i:s')]);
+    }
+
+    // Du plus ancien au plus récent
+    public function historique($idCommande) {
+        $st = $this->db->prepare(
+            "SELECT h.*, u.nom AS user_nom, u.prenom AS user_prenom
+             FROM HistoriqueStatut h JOIN Utilisateur u ON u.id_utilisateur = h.id_utilisateur
+             WHERE h.id_commande = ? ORDER BY h.id"
+        );
+        $st->execute([$idCommande]);
+        return $st->fetchAll();
+    }
+
     // ---------- Suppression ----------
 
     public function supprimer($id) {

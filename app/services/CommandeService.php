@@ -96,6 +96,7 @@ class CommandeService {
         $this->db->beginTransaction();
         try {
             $id = $this->repo->creer($idClient, $idUser);
+            $this->repo->noterHistorique($id, null, 'brouillon', $idUser);
             foreach ($lignes as $idProduit => $quantite) {
                 $this->repo->ajouterLigne($id, $idProduit, $quantite);
             }
@@ -149,6 +150,7 @@ class CommandeService {
             }
 
             $this->repo->changerStatut($commande['id_commande'], $nouveau);
+            $this->repo->noterHistorique($commande['id_commande'], $commande['statut'], $nouveau, utilisateur_id());
             $this->db->commit();
             return null;
         } catch (Throwable $e) {
