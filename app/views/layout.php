@@ -22,8 +22,6 @@ $verifie = (!$connecte || $erreurFatale) ? true : email_verifie();
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= e($titre) ?> – Tisstrack</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="<?= url('/public/css/bootstrap.min.css') ?>">
   <link rel="stylesheet" href="<?= url('/public/css/app.css') ?>">
   <link rel="stylesheet" href="<?= url('/public/css/maquette.css') ?>">
 </head>
@@ -60,22 +58,21 @@ $verifie = (!$connecte || $erreurFatale) ? true : email_verifie();
     </div>
   </nav>
 
-  <main id="contenu">
+  <main id="contenu" class="mq">
     <?php if ($ariane): ?>
-      <nav aria-label="Fil d'Ariane">
-        <ol class="crumbs">
-          <li><a href="<?= url('/') ?>"><?= e(t('accueil')) ?></a></li>
-          <?php foreach ($ariane as $libelle => $lien): ?>
-            <li><?php if ($lien): ?><a href="<?= e($lien) ?>"><?= e($libelle) ?></a><?php else: ?><span aria-current="page"><?= e($libelle) ?></span><?php endif; ?></li>
-          <?php endforeach; ?>
-        </ol>
+      <nav class="crumb" aria-label="Fil d'Ariane">
+        <a href="<?= url('/') ?>"><?= e(t('accueil')) ?></a>
+        <?php foreach ($ariane as $libelle => $lien): ?>
+          <span aria-hidden="true">✂</span>
+          <?php if ($lien): ?><a href="<?= e($lien) ?>"><?= e($libelle) ?></a><?php else: ?><span aria-current="page"><?= e($libelle) ?></span><?php endif; ?>
+        <?php endforeach; ?>
       </nav>
     <?php endif; ?>
     <?php if (!$verifie): ?>
-      <div class="alert-box info" role="status">
-        <span aria-hidden="true">ℹ</span> <?= e(t('email_non_verifie')) ?>
-        <form method="post" action="<?= url('/verification/renvoyer') ?>" class="d-inline">
-          <button class="btn btn-sm btn-outline-secondary"><?= e(t('renvoyer_lien')) ?></button>
+      <div class="info" role="status">
+        <span><span aria-hidden="true">ℹ</span> <?= e(t('email_non_verifie')) ?></span>
+        <form method="post" action="<?= url('/verification/renvoyer') ?>">
+          <button class="b2"><?= e(t('renvoyer_lien')) ?></button>
         </form>
       </div>
     <?php endif; ?>
@@ -83,9 +80,11 @@ $verifie = (!$connecte || $erreurFatale) ? true : email_verifie();
   </main>
 </div>
 <?php else: ?>
-<main id="contenu" class="guest">
-  <a class="guest-brand" href="<?= url('/') ?>" title="Retour à l'accueil"><span class="logo" aria-hidden="true"></span>Tisstrack</a>
-  <?= $contenu ?>
+<main id="contenu" class="mq">
+  <div class="auth">
+    <a class="logo stitch" href="<?= url('/') ?>" title="Retour à l'accueil">Tisstrack</a>
+    <?= $contenu ?>
+  </div>
 </main>
 <?php endif; ?>
 

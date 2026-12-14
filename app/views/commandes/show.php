@@ -8,149 +8,138 @@ $confirmations = [
     'livree'  => 'Confirmer que la commande a été livrée au client ?',
     'annulee' => 'Annuler cette commande ? Cette action est définitive' . ($k['statut'] === 'validee' ? ' et les mètres seront remis en stock.' : '.'),
 ];
+// Étapes de la frise (comme dans la maquette) : brouillon → validée → livrée, ou annulée
+$etapes = $k['statut'] === 'annulee' ? ['brouillon', 'annulee'] : ['brouillon', 'validee', 'livree'];
+$dates = [];
+foreach ($historique as $h) { $dates[$h['nouveau_statut']] = $h; }
+$rang = array_search($k['statut'], $etapes, true);
+$aide = ['validee' => 'retire le stock', 'livree' => '', 'annulee' => 'remet le stock', 'brouillon' => ''];
 ?>
-<div class="top">
-  <h2><?= e($k['numero_commande']) ?> <?= badge_statut($k['statut']) ?></h2>
-  <div class="d-flex gap-2 flex-wrap">
-    <?php foreach ($actions as $statut => $libelle): ?>
-      <form method="post" action="<?= url('/commandes/' . $id . '/statut') ?>" data-confirm="<?= e($confirmations[$statut]) ?>">
-        <input type="hidden" name="statut" value="<?= $statut ?>">
-        <button type="submit" class="btn <?= $statut === 'annulee' ? 'btn-outline-danger' : 'btn-primary' ?>" data-loading="Patientez…"><?= e($libelle) ?></button>
-      </form>
-    <?php endforeach; ?>
-  </div>
-</div>
+<header class="ph">
+  <h2 class="stitch"><?= e($k['numero_commande']) ?></h2>
+  <div class="ph-act"><?= badge_statut($k['statut']) ?></div>
+</header>
 
-<div class="cols">
+<div class="dash">
   <div>
-    <div class="panel">
-      <table>
+    <div class="panel tw">
+      <table class="lignes">
         <thead>
-          <tr><th>Tissu</th><th class="num">Quantité</th><th class="num">Prix unitaire</th><th class="num">Total ligne</th><?php if ($modifiable): ?><th><span class="visually-hidden">Actions</span></th><?php endif; ?></tr>
+          <tr><th>Tissu</th><th class="r">Quantité</th><th class="r">Prix au mètre</th><th class="r">Sous-total</th><?php if ($modifiable): ?><th><span class="visually-hidden">Actions</span></th><?php endif; ?></tr>
         </thead>
         <tbody>
-          <?php if (!$lignes): ?>
-            <tr><td colspan="<?= $modifiable ? 5 : 4 ?>"><?= etat_vide('Aucune ligne', 'Ajoutez au moins un tissu avant de valider la commande.') ?></td></tr>
-          <?php endif; ?>
-          <?php foreach ($lignes as $l): ?>
-            <tr>
+          <?php foreach ($lignes as $i => $l): ?>
+            <tr style="animation-delay: <?= 0.05 + $i * 0.05 ?>s">
               <td>
                 <a href="<?= url('/produits/' . $l['id_product']) ?>"<?= $l['produit_supprime'] ? ' class="supprime"' : '' ?>><?= e($l['produit_nom']) ?></a>
-                <?php if ($l['produit_supprime']): ?><span class="tag t-cancel">plus vendu</span><?php endif; ?>
+                <?php if ($l['produit_supprime']): ?> <span class="st st-annulee">plus vendu</span><?php endif; ?>
                 <?php if ($modifiable && (float)$l['quantite'] > (float)$l['quantite_stock']): ?>
-                  <div class="low small">⚠ Stock disponible : <?= format_m($l['quantite_stock']) ?></div>
+                  <span class="low kd" style="display:block">⚠ Stock disponible : <?= format_m($l['quantite_stock']) ?></span>
                 <?php endif; ?>
               </td>
-              <td class="num">
+              <td class="r">
                 <?php if ($modifiable): ?>
-                  <form method="post" action="<?= url('/commandes/' . $id . '/lignes/' . $l['id_commande_detail']) ?>" class="d-inline-flex gap-1">
+                  <form method="post" action="<?= url('/commandes/' . $id . '/lignes/' . $l['id_commande_detail']) ?>" class="nw">
                     <label class="visually-hidden" for="ql<?= $l['id_commande_detail'] ?>">Quantité en mètres</label>
-                    <input id="ql<?= $l['id_commande_detail'] ?>" name="quantite" class="form-control form-control-sm text-end" style="width: 90px" inputmode="decimal"
-                           value="<?= e(rtrim(rtrim(number_format((float)$l['quantite'], 2, ',', ''), '0'), ',')) ?>">
-                    <button class="btn btn-sm btn-outline-secondary" title="Enregistrer la quantité" data-loading="…">OK</button>
+                    <span class="line" style="display:inline-flex;gap:6px;margin:0">
+                      <input id="ql<?= $l['id_commande_detail'] ?>" name="quantite" style="width:64px;text-align:right;padding:8px" inputmode="decimal"
+                             value="<?= e(rtrim(rtrim(number_format((float)$l['quantite'], 2, ',', ''), '0'), ',')) ?>">
+                      <button class="b2" title="Enregistrer la quantité" data-loading="…">OK</button>
+                    </span>
                   </form>
                 <?php else: ?>
                   <?= format_m($l['quantite']) ?>
                 <?php endif; ?>
               </td>
-              <td class="num">
-                <?= format_ar($l['prix_unitaire']) ?>/m
+              <td class="r nw">
+                <?= format_ar($l['prix_unitaire']) ?>
                 <?php if ((float)$l['prix_actuel'] !== (float)$l['prix_unitaire']): ?>
-                  <div class="muted small">prix actuel : <?= format_ar($l['prix_actuel']) ?></div>
+                  <span class="kd" style="display:block">prix actuel : <?= format_ar($l['prix_actuel']) ?></span>
                 <?php endif; ?>
               </td>
-              <td class="num"><?= format_ar($l['total_ligneCommande']) ?></td>
+              <td class="r nw"><?= format_ar($l['total_ligneCommande']) ?></td>
               <?php if ($modifiable): ?>
-                <td class="actions">
+                <td class="r">
                   <form method="post" action="<?= url('/commandes/' . $id . '/lignes/' . $l['id_commande_detail'] . '/supprimer') ?>"
                         data-confirm="Retirer « <?= e($l['produit_nom']) ?> » de la commande ?">
-                    <button class="btn btn-sm btn-outline-danger" aria-label="Retirer <?= e($l['produit_nom']) ?>" data-loading="…">Retirer</button>
+                    <button class="x" aria-label="Retirer <?= e($l['produit_nom']) ?>" data-loading="…">×</button>
                   </form>
                 </td>
               <?php endif; ?>
             </tr>
           <?php endforeach; ?>
         </tbody>
-        <tfoot>
-          <tr><td colspan="3">Total de la commande (somme des lignes)</td><td class="num"><?= format_ar($k['montant_total']) ?></td><?php if ($modifiable): ?><td></td><?php endif; ?></tr>
-        </tfoot>
       </table>
+      <?php if (!$lignes): ?><?= etat_vide('Aucune ligne', 'Ajoutez au moins un tissu avant de valider la commande.') ?><?php endif; ?>
     </div>
+    <p class="total">Total <b><?= format_ar($k['montant_total']) ?></b></p>
 
     <?php if ($modifiable): ?>
-      <div class="panel panel-pad mt-3">
-        <h3 class="h6">Ajouter un tissu</h3>
-        <form method="post" action="<?= url('/commandes/' . $id . '/lignes') ?>" class="row g-2 align-items-start" novalidate>
-            <?= champ_cle_envoi() ?>
-          <div class="col-md-7">
-            <label class="visually-hidden" for="ajout-produit">Tissu</label>
-            <select id="ajout-produit" name="id_produit" class="form-select <?= $ancienne ? 'is-invalid' : '' ?>">
-              <option value="">— Choisir un tissu —</option>
-              <?php foreach ($produits as $p): ?>
-                <option value="<?= $p['id_produit'] ?>" <?= (int)($ancienne['id_produit'] ?? 0) === (int)$p['id_produit'] ? 'selected' : '' ?>>
-                  <?= e($p['nom']) ?> – <?= format_ar($p['prix_unitaire']) ?>/m (stock <?= format_m($p['quantite_stock']) ?>)
-                </option>
-              <?php endforeach; ?>
-            </select>
-            <?php if ($ancienne): ?><div class="invalid-feedback d-block">⚠ <?= e($ancienne['erreur']) ?></div><?php endif; ?>
-          </div>
-          <div class="col-md-3">
-            <label class="visually-hidden" for="ajout-quantite">Quantité en mètres</label>
-            <input id="ajout-quantite" name="quantite" class="form-control <?= $ancienne ? 'is-invalid' : '' ?>" inputmode="decimal" placeholder="Mètres, ex : 3" value="<?= e($ancienne['quantite'] ?? '') ?>">
-          </div>
-          <div class="col-md-2"><button class="btn btn-primary w-100" data-loading="Ajout…">Ajouter</button></div>
-        </form>
-        <p class="muted small mb-0 mt-2">Si le tissu est déjà dans la commande, la quantité s'ajoute à sa ligne.</p>
-      </div>
+      <form method="post" action="<?= url('/commandes/' . $id . '/lignes') ?>" class="panel form mt" novalidate>
+        <?= champ_cle_envoi() ?>
+        <h3>Ajouter un tissu</h3>
+        <div class="line" style="grid-template-columns:minmax(0,2fr) minmax(110px,1fr) auto">
+          <label class="visually-hidden" for="ajout-produit">Tissu</label>
+          <select id="ajout-produit" name="id_produit" class="<?= $ancienne ? 'is-invalid' : '' ?>">
+            <option value="">Choisir un tissu</option>
+            <?php foreach ($produits as $p): ?>
+              <option value="<?= $p['id_produit'] ?>" <?= (int)($ancienne['id_produit'] ?? 0) === (int)$p['id_produit'] ? 'selected' : '' ?>>
+                <?= e($p['nom']) ?> (<?= format_ar($p['prix_unitaire']) ?>/m, stock <?= format_m($p['quantite_stock']) ?>)
+              </option>
+            <?php endforeach; ?>
+          </select>
+          <label class="visually-hidden" for="ajout-quantite">Quantité en mètres</label>
+          <input id="ajout-quantite" name="quantite" class="<?= $ancienne ? 'is-invalid' : '' ?>" inputmode="decimal" placeholder="ex : 2,5" value="<?= e($ancienne['quantite'] ?? '') ?>">
+          <button class="b2" data-loading="Ajout…">Ajouter</button>
+        </div>
+        <?php if ($ancienne): ?><small class="err">⚠ <?= e($ancienne['erreur']) ?></small><?php endif; ?>
+        <p class="lead sm">Si le tissu est déjà dans la commande, la quantité s’ajoute à sa ligne.</p>
+      </form>
     <?php endif; ?>
   </div>
 
-  <div>
-  <div class="panel panel-pad">
-    <h3 class="h5">Informations</h3>
-    <dl class="dl">
-      <dt>Client</dt>
-      <dd>
-        <?php if ($k['client_supprime']): ?>
-          <span class="supprime"><?= e($clientNom) ?> (supprimé)</span>
-        <?php else: ?>
-          <a href="<?= url('/clients/' . $k['id_customer']) ?>"><?= e($clientNom) ?></a>
-        <?php endif; ?>
-        <?php if ($k['client_telephone']): ?><div class="muted small"><?= e($k['client_telephone']) ?></div><?php endif; ?>
-      </dd>
-      <dt>Date</dt>    <dd><?= format_date($k['date_commande']) ?></dd>
-      <dt>Vendeur</dt> <dd><?= e(trim($k['vendeur_prenom'] . ' ' . $k['vendeur_nom'])) ?></dd>
-      <?php if ($k['date_modification']): ?><dt>Modifiée le</dt><dd><?= format_date($k['date_modification']) ?></dd><?php endif; ?>
-    </dl>
-
-    <?php if ($k['statut'] === 'brouillon'): ?>
-      <p class="alert-box info mt-3 mb-0"><span aria-hidden="true">ℹ</span> Brouillon : les lignes sont modifiables. Le stock sera retiré à la validation.</p>
-    <?php endif; ?>
-    <?php if (!est_gestionnaire() && in_array($k['statut'], ['brouillon', 'validee'], true)): ?>
-      <p class="muted small mt-3 mb-0">Pour valider, livrer ou annuler cette commande, adressez-vous à un gestionnaire.</p>
-    <?php endif; ?>
-
-    <div class="form-actions mt-3">
-      <a href="<?= e($retour) ?>" class="btn btn-outline-secondary">← Retour aux commandes</a>
-      <?php if ($peutSupprimer): ?>
-        <form method="post" action="<?= url('/commandes/' . $id . '/supprimer') ?>" data-confirm="Placer la commande <?= e($k['numero_commande']) ?> dans la corbeille ?">
-          <button class="btn btn-outline-danger" data-loading="Suppression…">Supprimer</button>
-        </form>
+  <div class="panel">
+    <h3>
+      <?php if ($k['client_supprime']): ?>
+        <span class="supprime"><?= e($clientNom) ?> (supprimé)</span>
+      <?php else: ?>
+        <a href="<?= url('/clients/' . $k['id_customer']) ?>"><?= e($clientNom) ?></a>
       <?php endif; ?>
-    </div>
-  </div>
+    </h3>
+    <p class="lead sm">Créée le <?= format_date($k['date_commande']) ?> par <?= e(trim($k['vendeur_prenom'] . ' ' . $k['vendeur_nom'])) ?>
+      <?php if ($k['client_telephone']): ?><br><?= e($k['client_telephone']) ?><?php endif; ?></p>
 
-  <div class="panel panel-pad mt-3">
-    <h3 class="h5">Historique des statuts</h3>
-    <ol class="historique mb-0 small">
-      <?php foreach ($historique as $h): ?>
-        <li class="mb-2">
-          <strong><?= format_date($h['date_changement']) ?></strong> :
-          <?= $h['ancien_statut'] ? badge_statut($h['ancien_statut']) . ' → ' : 'Création : ' ?><?= badge_statut($h['nouveau_statut']) ?>
-          <div class="muted">par <?= e(trim($h['user_prenom'] . ' ' . $h['user_nom'])) ?></div>
+    <ol class="tl">
+      <?php foreach ($etapes as $n => $etape):
+        $classe = $rang === false ? '' : ($n < $rang ? 'done' : ($n === $rang ? ($etape === 'livree' || $etape === 'annulee' ? 'done' : 'now') : ''));
+        $h = $dates[$etape] ?? null; ?>
+        <li class="<?= $classe ?>"><?= e(STATUTS[$etape][0]) ?>
+          <?php if ($h): ?><span><?= format_date($h['date_changement']) ?>, par <?= e(trim($h['user_prenom'] . ' ' . $h['user_nom'])) ?></span>
+          <?php elseif ($aide[$etape]): ?><span><?= e($aide[$etape]) ?></span><?php endif; ?>
         </li>
       <?php endforeach; ?>
     </ol>
-  </div>
+
+    <?php if ($k['statut'] === 'brouillon'): ?>
+      <p class="lead sm">Brouillon : les lignes sont modifiables. Le stock sera retiré à la validation.</p>
+    <?php endif; ?>
+    <?php if (!est_gestionnaire() && in_array($k['statut'], ['brouillon', 'validee'], true)): ?>
+      <p class="lead sm">Pour valider, livrer ou annuler cette commande, adressez-vous à un gestionnaire.</p>
+    <?php endif; ?>
+
+    <div class="sc">
+      <?php foreach ($actions as $statut => $libelle): ?>
+        <form method="post" action="<?= url('/commandes/' . $id . '/statut') ?>" data-confirm="<?= e($confirmations[$statut]) ?>">
+          <input type="hidden" name="statut" value="<?= $statut ?>">
+          <button type="submit" class="<?= $statut === 'annulee' ? 'b2 red' : 'btn' ?>" data-loading="Patientez…"><?= e($libelle) ?></button>
+        </form>
+      <?php endforeach; ?>
+      <?php if ($peutSupprimer): ?>
+        <form method="post" action="<?= url('/commandes/' . $id . '/supprimer') ?>" data-confirm="Placer la commande <?= e($k['numero_commande']) ?> dans la corbeille ?">
+          <button class="b2 red" data-loading="Suppression…">Supprimer</button>
+        </form>
+      <?php endif; ?>
+      <a href="<?= e($retour) ?>" class="b2">Retour aux commandes</a>
+    </div>
   </div>
 </div>

@@ -1,8 +1,8 @@
-<div class="panel panel-pad text-center">
+<div class="panel" style="max-width:640px;margin:6vh auto 0">
   <div class="empty">
-    <div class="sw" aria-hidden="true"></div>
+    <div class="emsw" aria-hidden="true"></div>
     <h3><span aria-hidden="true">🔍</span> Page introuvable (404)</h3>
-    <p>Cette adresse ne correspond à aucun écran, ou l'élément demandé n'existe pas (ou plus).</p>
-    <a href="<?= url('/') ?>" class="btn btn-primary">Retour à l'accueil</a>
+    <p>Cette adresse ne correspond à aucun écran, ou l’élément demandé n’existe pas (ou plus).</p>
+    <p style="margin-top:18px"><a href="<?= url('/') ?>" class="btn">Retour à l’accueil</a></p>
   </div>
 </div>

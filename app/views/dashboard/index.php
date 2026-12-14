@@ -21,55 +21,57 @@ $abrege = function ($v) {
 $cleAujourdhui = date($serie['parMois'] ? 'Y-m' : 'Y-m-d');
 $graduations = $maxRaw > 0 ? [0, 0.5, 1] : [0, 1];
 ?>
-<div class="top">
+<header class="ph">
   <div>
-    <h2><?= e(t('bonjour', ['nom' => $_SESSION['user']['nom']])) ?></h2>
-    <p class="muted mb-0"><?= e(est_gestionnaire() ? t('vue_boutique') : t('vue_vendeur')) ?> <?= e(t('calcules_le', ['date' => $genereLe])) ?></p>
+    <h2 class="stitch"><?= titre_cousu(t('bonjour', ['nom' => $_SESSION['user']['nom']])) ?></h2>
+    <p class="lead"><?= e(est_gestionnaire() ? t('vue_boutique') : t('vue_vendeur')) ?> <?= e(t('calcules_le', ['date' => $genereLe])) ?></p>
   </div>
-  <a href="<?= url('/commandes/nouvelle') ?>" class="btn btn-primary"><?= e(t('nouvelle_commande')) ?></a>
-</div>
+  <div class="ph-act"><a href="<?= url('/commandes/nouvelle') ?>" class="btn"><?= e(ltrim(t('nouvelle_commande'), '+ ')) ?></a></div>
+</header>
 
-<form method="get" action="<?= url('/dashboard') ?>" class="filters">
-  <div>
-    <label class="form-label" for="periode"><?= e(t('periode')) ?></label>
-    <select id="periode" name="periode" class="form-select" data-auto-submit>
+<form method="get" action="<?= url('/dashboard') ?>" class="panel filt<?= $periode === 'perso' ? ' grid4' : '' ?>">
+  <label class="f" for="periode"><?= e(t('periode')) ?>
+    <select id="periode" name="periode" data-auto-submit>
       <?php foreach ($periodes as $cle => $libelle): ?>
         <option value="<?= $cle ?>" <?= $periode === $cle ? 'selected' : '' ?>><?= e($libelle) ?></option>
       <?php endforeach; ?>
     </select>
-  </div>
+  </label>
   <?php if ($periode === 'perso'): ?>
-    <div><label class="form-label" for="du"><?= e(t('periode_du')) ?></label><input type="date" id="du" name="du" value="<?= e($du) ?>" class="form-control"></div>
-    <div><label class="form-label" for="au"><?= e(t('periode_au')) ?></label><input type="date" id="au" name="au" value="<?= e($au) ?>" class="form-control"></div>
-    <button class="btn btn-outline-secondary"><?= e(t('periode_appliquer')) ?></button>
+    <label class="f" for="du"><?= e(t('periode_du')) ?><input type="date" id="du" name="du" value="<?= e($du) ?>"></label>
+    <label class="f" for="au"><?= e(t('periode_au')) ?><input type="date" id="au" name="au" value="<?= e($au) ?>"></label>
+    <div class="acts end"><button class="b2"><?= e(t('periode_appliquer')) ?></button></div>
   <?php endif; ?>
 </form>
 
 <div class="kpis">
   <a class="kpi" href="<?= e($lien($fJour)) ?>">
-    <div class="lab"><?= e(t('kpi_jour')) ?></div>
-    <div class="val"><?= (int)$jour['nb'] ?></div>
-    <div class="sub"><?= e(t('kpi_jour_sub', ['date' => date('d/m/Y'), 'montant' => format_ar($jour['montant'])])) ?> → <?= e(t('voir_liste')) ?></div>
+    <span class="kl"><?= e(t('kpi_jour')) ?></span>
+    <b><?= (int)$jour['nb'] ?></b>
+    <span class="kd"><?= e(t('kpi_jour_sub', ['date' => date('d/m/Y'), 'montant' => format_ar($jour['montant'])])) ?></span>
+    <span class="more"><?= e(ucfirst(t('voir_liste'))) ?></span>
   </a>
   <a class="kpi" href="<?= e($lien($fCa)) ?>">
-    <div class="lab"><?= e(t('kpi_ca')) ?></div>
-    <div class="val"><?= format_ar($ca['montant']) ?></div>
-    <div class="sub"><?= e(t('kpi_ca_sub', ['du' => format_date($du, false), 'au' => format_date($au, false), 'n' => (int)$ca['nb']])) ?> → <?= e(t('voir_liste')) ?></div>
+    <span class="kl"><?= e(t('kpi_ca')) ?></span>
+    <b><?= format_ar($ca['montant']) ?></b>
+    <span class="kd"><?= e(t('kpi_ca_sub', ['du' => format_date($du, false), 'au' => format_date($au, false), 'n' => (int)$ca['nb']])) ?></span>
+    <span class="more"><?= e(ucfirst(t('voir_liste'))) ?></span>
   </a>
   <a class="kpi" href="<?= e($lien($fAttente)) ?>">
-    <div class="lab"><?= e(t('kpi_attente')) ?></div>
-    <div class="val"><?= (int)$attente['nb'] ?></div>
-    <div class="sub"><?= e(t('kpi_attente_sub', ['montant' => format_ar($attente['montant'])])) ?> → <?= e(t('voir_liste')) ?></div>
+    <span class="kl"><?= e(t('kpi_attente')) ?></span>
+    <b><?= (int)$attente['nb'] ?></b>
+    <span class="kd"><?= e(t('kpi_attente_sub', ['montant' => format_ar($attente['montant'])])) ?></span>
+    <span class="more"><?= e(ucfirst(t('voir_liste'))) ?></span>
   </a>
 </div>
 
-<div class="cols">
-  <div class="panel panel-pad">
-    <h3 class="h5 mb-1"><?= e(t('evolution_ca')) ?></h3>
-    <p class="muted small"><?= e(t($serie['parMois'] ? 'evolution_sub_mois' : 'evolution_sub_jour')) ?></p>
-    <svg class="chart" viewBox="0 0 <?= $L ?> <?= $H ?>" role="img" aria-label="<?= e(t('evolution_ca')) ?> (<?= format_date($du, false) ?> – <?= format_date($au, false) ?>)">
+<div class="dash">
+  <div class="panel">
+    <h3><?= e(t('evolution_ca')) ?></h3>
+    <p class="lead sm"><?= e(t($serie['parMois'] ? 'evolution_sub_mois' : 'evolution_sub_jour')) ?></p>
+    <svg class="chart" font-family="DM Mono" font-size="11" fill="#5F5558" viewBox="0 0 <?= $L ?> <?= $H ?>" role="img" aria-label="<?= e(t('evolution_ca')) ?> (<?= format_date($du, false) ?> – <?= format_date($au, false) ?>)">
       <?php foreach ($graduations as $r): $y = $echelle($max * $r); ?>
-        <line x1="<?= $g ?>" x2="<?= $L - 10 ?>" y1="<?= $y ?>" y2="<?= $y ?>" stroke="#d9dde6" stroke-width="1"/>
+        <line x1="<?= $g ?>" x2="<?= $L - 10 ?>" y1="<?= $y ?>" y2="<?= $y ?>" stroke="#E8DFDA" stroke-width="1"/>
         <?php if ($maxRaw > 0 || $r === 0): ?>
           <text x="<?= $g - 6 ?>" y="<?= $y + 4 ?>" text-anchor="end"><?= e($maxRaw > 0 ? $abrege($max * $r) : '0') ?></text>
         <?php endif; ?>
@@ -86,7 +88,7 @@ $graduations = $maxRaw > 0 ? [0, 0.5, 1] : [0, 1];
           <title><?= e($p['libelle']) ?> : <?= e(format_ar($p['ca'])) ?></title>
           <rect x="<?= round($x, 1) ?>" y="<?= $h ?>" width="<?= round($larg, 1) ?>" height="<?= $H - $b - $h ?>" fill="transparent"/>
           <rect x="<?= round($barX, 1) ?>" y="<?= round($y, 1) ?>" width="<?= round($barW, 1) ?>" height="<?= round($hBarre, 1) ?>"
-                fill="<?= $couleur ?>" fill-opacity="<?= $opacite ?>" rx="2"/>
+                fill="<?= $couleur ?>" fill-opacity="<?= $opacite ?>" rx="2" class="b" style="animation-delay: <?= round($i * 0.02, 2) ?>s"/>
         </g>
         <?php if (($i % $pas === 0 && ($n - 1 - $i) >= ceil($pas / 2)) || $i === $n - 1): ?>
           <text x="<?= round($x + $larg / 2, 1) ?>" y="<?= $H - 8 ?>" text-anchor="middle"><?= e($p['libelle']) ?></text>
@@ -95,43 +97,32 @@ $graduations = $maxRaw > 0 ? [0, 0.5, 1] : [0, 1];
     </svg>
   </div>
 
-  <div class="panel panel-pad">
-    <h3 class="h5"><?= e(t('alertes')) ?></h3>
-    <?php if (!$alertes['stock'] && !$alertes['retard']): ?>
-      <p class="alerte ok"><span class="ico" aria-hidden="true">✔</span><span><?= e(t('aucune_alerte')) ?></span></p>
-    <?php endif; ?>
-
+  <div class="panel">
+    <h3><?= e(t('alertes')) ?></h3>
+    <ul class="alerts">
+      <?php if (!$alertes['stock'] && !$alertes['retard']): ?>
+        <li class="ok-line"><span class="pill-ok">✔ ok</span><span><?= e(t('aucune_alerte')) ?></span></li>
+      <?php endif; ?>
+      <?php foreach ($stockBas as $p): ?>
+        <li><span class="pill-w">⚠ stock bas</span><a href="<?= url('/produits/' . $p['id_produit']) ?>"><?= e($p['nom']) ?></a>
+          <span class="kd"><?= format_m($p['quantite_stock']) ?>, seuil <?= format_m($p['seuil_alerte']) ?></span></li>
+      <?php endforeach; ?>
+      <?php if ($alertes['retard']): ?>
+        <li><span class="pill-w late">⏰ en retard</span><a href="<?= url('/commandes?retard=1') ?>"><?= e(t('alerte_retard_titre')) ?></a>
+          <span class="kd"><?= e(t('alerte_retard_texte', ['n' => $alertes['retard'], 'j' => $joursRetard])) ?></span></li>
+      <?php endif; ?>
+    </ul>
     <?php if ($alertes['stock']): ?>
-      <div class="alerte" role="status">
-        <span class="ico" aria-hidden="true">⚠</span>
-        <div>
-          <strong><?= e(t('alerte_stock_titre')) ?></strong> — <?= e(t('alerte_stock_texte', ['n' => $alertes['stock']])) ?>
-          <ul class="list-unstyled small my-1">
-            <?php foreach ($stockBas as $p): ?>
-              <li><a href="<?= url('/produits/' . $p['id_produit']) ?>"><?= e($p['nom']) ?></a>
-                — <?= format_m($p['quantite_stock']) ?> / <?= format_m($p['seuil_alerte']) ?></li>
-            <?php endforeach; ?>
-          </ul>
-          <a href="<?= url('/produits?stock_bas=1') ?>"><?= e(t('alerte_stock_lien')) ?> →</a>
-        </div>
-      </div>
+      <a class="ghost" href="<?= url('/produits?stock_bas=1') ?>"><?= e(t('alerte_stock_lien')) ?></a>
     <?php endif; ?>
-
     <?php if ($alertes['retard']): ?>
-      <div class="alerte" role="status">
-        <span class="ico" aria-hidden="true">⏰</span>
-        <div>
-          <strong><?= e(t('alerte_retard_titre')) ?></strong> — <?= e(t('alerte_retard_texte', ['n' => $alertes['retard'], 'j' => $joursRetard])) ?><br>
-          <a href="<?= url('/commandes?retard=1') ?>"><?= e(t('alerte_retard_lien')) ?> →</a>
-        </div>
-      </div>
+      <p style="margin-top:8px"><a class="ghost" href="<?= url('/commandes?retard=1') ?>"><?= e(t('alerte_retard_lien')) ?></a></p>
     <?php endif; ?>
-    <hr>
-    <h3 class="h6"><?= e(t('raccourcis')) ?></h3>
-    <div class="d-grid gap-2">
-      <a href="<?= url('/commandes?statut=brouillon') ?>" class="btn btn-outline-secondary"><?= e(t('brouillons_valider')) ?></a>
-      <a href="<?= url('/commandes?statut=validee') ?>" class="btn btn-outline-secondary"><?= e(t('commandes_livrer')) ?></a>
-      <a href="<?= url('/clients/nouveau') ?>" class="btn btn-outline-secondary"><?= e(t('ajouter_client')) ?></a>
+    <h3 class="mt"><?= e(t('raccourcis')) ?></h3>
+    <div class="sc">
+      <a href="<?= url('/commandes?statut=brouillon') ?>" class="b2"><?= e(t('brouillons_valider')) ?></a>
+      <a href="<?= url('/commandes?statut=validee') ?>" class="b2"><?= e(t('commandes_livrer')) ?></a>
+      <a href="<?= url('/clients/nouveau') ?>" class="b2"><?= e(ltrim(t('ajouter_client'), '+ ')) ?></a>
     </div>
   </div>
 </div>

@@ -4,78 +4,75 @@ $erreursLignes = $erreurs['lignes'] ?? [];
 $prixJs = [];
 foreach ($produits as $p) $prixJs[$p['id_produit']] = (float)$p['prix_unitaire'];
 $optionsProduits = function ($choisi) use ($produits) {
-    $html = '<option value="">— Choisir un tissu —</option>';
+    $html = '<option value="">Choisir un tissu</option>';
     foreach ($produits as $p) {
         $html .= '<option value="' . (int)$p['id_produit'] . '"' . ((int)$choisi === (int)$p['id_produit'] ? ' selected' : '') . '>'
-               . e($p['nom']) . ' – ' . e(format_ar($p['prix_unitaire'])) . '/m (stock ' . e(format_m($p['quantite_stock'])) . ')</option>';
+               . e($p['nom']) . ' (' . e(format_ar($p['prix_unitaire'])) . '/m, stock ' . e(format_m($p['quantite_stock'])) . ')</option>';
     }
     return $html;
 };
 ?>
-<div class="top"><h2>Nouvelle commande</h2></div>
+<header class="ph"><h2 class="stitch">Nouvelle commande</h2></header>
 
-<div class="panel panel-pad" style="max-width: 860px">
-  <form method="post" action="<?= url('/commandes') ?>" id="form-commande" novalidate>
-      <?= champ_cle_envoi() ?>
+<form method="post" action="<?= url('/commandes') ?>" id="form-commande" class="panel form" novalidate>
+  <?= champ_cle_envoi() ?>
+  <label class="f" for="id_client" style="max-width:420px">Client *
+    <select id="id_client" name="id_client" class="<?= classe_invalide($erreurs, 'id_client') ?>"
+            <?= isset($erreurs['id_client']) ? 'aria-invalid="true" aria-describedby="err-id_client"' : '' ?>>
+      <option value="">Choisir un client</option>
+      <?php foreach ($clients as $c): ?>
+        <option value="<?= $c['id_client'] ?>" <?= (int)$valeurs['id_client'] === (int)$c['id_client'] ? 'selected' : '' ?>>
+          <?= e(trim($c['nom'] . ' ' . $c['prenom'])) ?><?= $c['telephone'] ? ' (' . e($c['telephone']) . ')' : '' ?>
+        </option>
+      <?php endforeach; ?>
+    </select>
+    <small>Client absent ? <a class="ghost" href="<?= url('/clients/nouveau') ?>">Ajoutez-le d’abord</a>.</small>
+    <?= erreur_champ($erreurs, 'id_client') ?>
+  </label>
 
-    <div class="mb-4" style="max-width: 420px">
-      <label class="form-label" for="id_client">Client *</label>
-      <select id="id_client" name="id_client" class="form-select <?= classe_invalide($erreurs, 'id_client') ?>"
-              <?= isset($erreurs['id_client']) ? 'aria-invalid="true" aria-describedby="err-id_client"' : '' ?>>
-        <option value="">Choisir un client</option>
-        <?php foreach ($clients as $c): ?>
-          <option value="<?= $c['id_client'] ?>" <?= (int)$valeurs['id_client'] === (int)$c['id_client'] ? 'selected' : '' ?>>
-            <?= e(trim($c['nom'] . ' ' . $c['prenom'])) ?><?= $c['telephone'] ? ' – ' . e($c['telephone']) : '' ?>
-          </option>
-        <?php endforeach; ?>
-      </select>
-      <?= erreur_champ($erreurs, 'id_client') ?>
-      <div class="form-text">Client absent ? <a href="<?= url('/clients/nouveau') ?>">Ajoutez-le d'abord</a>.</div>
-    </div>
-
-    <h3 class="h6">Lignes de la commande</h3>
-    <div class="ligne muted small d-none d-md-grid"><span>Tissu</span><span>Quantité (m)</span><span class="text-end">Sous-total</span><span></span></div>
+  <h3 class="mt">Lignes de la commande</h3>
+  <div>
+    <div class="lh"><span>Tissu</span><span>Quantité (m)</span><span class="r">Sous-total</span><span></span></div>
     <div id="lignes">
       <?php foreach ($valeurs['lignes'] as $i => $l): ?>
-        <div class="ligne">
+        <div class="line">
           <div>
             <label class="visually-hidden" for="p<?= $i ?>">Tissu</label>
-            <select id="p<?= $i ?>" name="lignes[<?= $i ?>][id_produit]" class="form-select js-produit <?= isset($erreursLignes[$i]) ? 'is-invalid' : '' ?>">
+            <select id="p<?= $i ?>" name="lignes[<?= $i ?>][id_produit]" class="js-produit <?= isset($erreursLignes[$i]) ? 'is-invalid' : '' ?>">
               <?= $optionsProduits($l['id_produit'] ?? '') ?>
             </select>
-            <?php if (isset($erreursLignes[$i])): ?><div class="invalid-feedback d-block">⚠ <?= e($erreursLignes[$i]) ?></div><?php endif; ?>
+            <?php if (isset($erreursLignes[$i])): ?><small class="err">⚠ <?= e($erreursLignes[$i]) ?></small><?php endif; ?>
           </div>
           <div>
             <label class="visually-hidden" for="q<?= $i ?>">Quantité en mètres</label>
-            <input id="q<?= $i ?>" name="lignes[<?= $i ?>][quantite]" class="form-control js-quantite <?= isset($erreursLignes[$i]) ? 'is-invalid' : '' ?>"
+            <input id="q<?= $i ?>" name="lignes[<?= $i ?>][quantite]" class="js-quantite <?= isset($erreursLignes[$i]) ? 'is-invalid' : '' ?>"
                    inputmode="decimal" placeholder="ex : 2,5" value="<?= e($l['quantite'] ?? '') ?>">
           </div>
-          <div class="st js-st">—</div>
-          <button type="button" class="btn btn-outline-danger js-retirer" aria-label="Retirer cette ligne" title="Retirer cette ligne">×</button>
+          <span class="r js-st">—</span>
+          <button type="button" class="x js-retirer" aria-label="Retirer la ligne" title="Retirer la ligne">×</button>
         </div>
       <?php endforeach; ?>
     </div>
-    <?php if (isset($erreurs['lignes_vide'])): ?><div class="invalid-feedback d-block mb-2">⚠ <?= e($erreurs['lignes_vide']) ?></div><?php endif; ?>
+    <?php if (isset($erreurs['lignes_vide'])): ?><small class="err">⚠ <?= e($erreurs['lignes_vide']) ?></small><?php endif; ?>
+  </div>
 
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-2 mb-4">
-      <button type="button" class="btn btn-outline-secondary" id="ajouter-ligne">+ Ajouter une ligne</button>
-      <div class="fs-5">Total estimé : <strong id="total">0 Ar</strong></div>
-    </div>
-    <p class="muted small">Le prix de chaque tissu est copié dans la ligne au moment de l'enregistrement. La commande est créée en <strong>brouillon</strong> : le stock n'est retiré qu'à la validation.</p>
-
-    <div class="form-actions">
-      <button type="submit" class="btn btn-primary" data-loading="Enregistrement…">Enregistrer la commande</button>
-      <a href="<?= e($retour) ?>" class="btn btn-outline-secondary">Annuler</a>
-    </div>
-  </form>
-</div>
+  <div class="acts sb">
+    <button type="button" class="b2" id="ajouter-ligne">Ajouter une ligne</button>
+    <p class="total">Total estimé <b id="total">0 Ar</b></p>
+  </div>
+  <p class="lead sm note">Le prix de chaque tissu est copié dans la ligne à l’enregistrement. La commande est créée en <strong>brouillon</strong> : le stock n’est retiré qu’à la validation.</p>
+  <div class="acts">
+    <button type="submit" class="btn" data-loading="Enregistrement…">Enregistrer la commande</button>
+    <a href="<?= e($retour) ?>" class="b2">Annuler</a>
+  </div>
+</form>
 
 <template id="modele-ligne">
-  <div class="ligne">
-    <div><select name="lignes[__I__][id_produit]" class="form-select js-produit" aria-label="Tissu"><?= $optionsProduits('') ?></select></div>
-    <div><input name="lignes[__I__][quantite]" class="form-control js-quantite" inputmode="decimal" placeholder="ex : 2,5" aria-label="Quantité en mètres"></div>
-    <div class="st js-st">—</div>
-    <button type="button" class="btn btn-outline-danger js-retirer" aria-label="Retirer cette ligne" title="Retirer cette ligne">×</button>
+  <div class="line">
+    <div><select name="lignes[__I__][id_produit]" class="js-produit" aria-label="Tissu"><?= $optionsProduits('') ?></select></div>
+    <div><input name="lignes[__I__][quantite]" class="js-quantite" inputmode="decimal" placeholder="ex : 2,5" aria-label="Quantité en mètres"></div>
+    <span class="r js-st">—</span>
+    <button type="button" class="x js-retirer" aria-label="Retirer la ligne" title="Retirer la ligne">×</button>
   </div>
 </template>
 
@@ -84,11 +81,11 @@ $optionsProduits = function ($choisi) use ($produits) {
   var prix = <?= json_encode($prixJs) ?>;
   var zone = document.getElementById('lignes');
   var compteur = zone.children.length;
-  var fmt = function (n) { return Math.round(n).toLocaleString('fr-FR').replace(/ | /g, ' ') + ' Ar'; };
+  var fmt = function (n) { return Math.round(n).toLocaleString('fr-FR').replace(/ | /g, ' ') + ' Ar'; };
 
   function recalculer() {
     var total = 0;
-    zone.querySelectorAll('.ligne').forEach(function (l) {
+    zone.querySelectorAll('.line').forEach(function (l) {
       var p = prix[l.querySelector('.js-produit').value];
       var q = parseFloat((l.querySelector('.js-quantite').value || '').replace(',', '.').replace(/\s/g, ''));
       var st = (p && q > 0) ? p * q : 0;
@@ -105,8 +102,8 @@ $optionsProduits = function ($choisi) use ($produits) {
   });
   zone.addEventListener('click', function (e) {
     if (e.target.classList.contains('js-retirer')) {
-      if (zone.querySelectorAll('.ligne').length > 1) e.target.closest('.ligne').remove();
-      else { e.target.closest('.ligne').querySelector('select').value = ''; e.target.closest('.ligne').querySelector('input').value = ''; }
+      if (zone.querySelectorAll('.line').length > 1) e.target.closest('.line').remove();
+      else { e.target.closest('.line').querySelector('select').value = ''; e.target.closest('.line').querySelector('input').value = ''; }
       recalculer();
     }
   });

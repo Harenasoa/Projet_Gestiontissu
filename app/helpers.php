@@ -132,7 +132,7 @@ function classe_invalide($erreurs, $champ) {
 
 function erreur_champ($erreurs, $champ) {
     if (!isset($erreurs[$champ])) return '';
-    return '<div class="invalid-feedback d-block" id="err-' . e($champ) . '">⚠ ' . e($erreurs[$champ]) . '</div>';
+    return '<small class="err" id="err-' . e($champ) . '">⚠ ' . e($erreurs[$champ]) . '</small>';
 }
 
 // ---------- Formats d'affichage ----------
@@ -165,7 +165,17 @@ const STATUTS = [
 // Badge avec texte + icône (pas seulement une couleur)
 function badge_statut($statut) {
     [$libelle, $classe, $icone] = STATUTS[$statut] ?? [$statut, '', ''];
-    return '<span class="tag ' . $classe . '"><span aria-hidden="true">' . $icone . '</span> ' . e($libelle) . '</span>';
+    // Pilule de statut de la maquette : st-brouillon, st-validee, st-livree, st-annulee
+    return '<span class="st st-' . e($statut) . '">' . e($libelle) . '</span>';
+}
+
+// Titre « cousu » (police Akagi) : la police n'a que les lettres sans accent, comme dans la maquette
+function titre_cousu($texte) {
+    $accents = ['à'=>'a','â'=>'a','ä'=>'a','á'=>'a','ç'=>'c','é'=>'e','è'=>'e','ê'=>'e','ë'=>'e','î'=>'i','ï'=>'i','í'=>'i',
+                'ô'=>'o','ö'=>'o','ó'=>'o','ù'=>'u','û'=>'u','ü'=>'u','ú'=>'u','ÿ'=>'y','ñ'=>'n','œ'=>'oe','æ'=>'ae',
+                'À'=>'A','Â'=>'A','Ä'=>'A','Ç'=>'C','É'=>'E','È'=>'E','Ê'=>'E','Ë'=>'E','Î'=>'I','Ï'=>'I','Ô'=>'O','Ö'=>'O',
+                'Ù'=>'U','Û'=>'U','Ü'=>'U','Œ'=>'OE','Æ'=>'AE'];
+    return e(strtr((string)$texte, $accents));
 }
 
 // ---------- Échantillon de tissu (motif CSS selon la couleur) ----------
@@ -185,10 +195,10 @@ function motif_tissu($hex, $id) {
 // ---------- État « liste vide » avec consigne ----------
 
 function etat_vide($titre, $texte, $lien = null, $libelleLien = '+ Ajouter') {
-    $html = '<div class="empty"><div class="sw" aria-hidden="true"></div>'
+    $html = '<div class="empty"><div class="emsw" aria-hidden="true"></div>'
           . '<h3>' . e($titre) . '</h3><p>' . e($texte) . '</p>';
     if ($lien) {
-        $html .= '<a class="btn btn-primary" href="' . e($lien) . '">' . e($libelleLien) . '</a>';
+        $html .= '<p style="margin-top:18px"><a class="btn" href="' . e($lien) . '">' . e($libelleLien) . '</a></p>';
     }
     return $html . '</div>';
 }
@@ -213,23 +223,24 @@ function th_tri($chemin, array $f, $colonne, $libelle, $classe = '') {
 
 function pagination($chemin, array $f, $page, $nbPages) {
     if ($nbPages <= 1) return '';
-    $html = '<nav aria-label="Pagination"><ul class="pagination justify-content-center flex-wrap mt-3">';
-    $html .= '<li class="page-item ' . ($page <= 1 ? 'disabled' : '') . '"><a class="page-link" href="' . e(lien_liste($chemin, $f, ['page' => $page - 1])) . '">‹ Précédent</a></li>';
+    $lien = function ($p, $txt) use ($chemin, $f) { return '<a href="' . e(lien_liste($chemin, $f, ['page' => $p])) . '">' . $txt . '</a>'; };
+    $html = '<nav class="pag" aria-label="Pagination">';
+    $html .= $page <= 1 ? '<span class="dis">Précédent</span>' : $lien($page - 1, 'Précédent');
     $debut = max(1, $page - 2);
     $fin = min($nbPages, $page + 2);
     if ($debut > 1) {
-        $html .= '<li class="page-item"><a class="page-link" href="' . e(lien_liste($chemin, $f, ['page' => 1])) . '">1</a></li>';
-        if ($debut > 2) $html .= '<li class="page-item disabled"><span class="page-link">…</span></li>';
+        $html .= $lien(1, '1');
+        if ($debut > 2) $html .= '<span class="dis">…</span>';
     }
     for ($i = $debut; $i <= $fin; $i++) {
-        $html .= '<li class="page-item ' . ($i === $page ? 'active' : '') . '"><a class="page-link" href="' . e(lien_liste($chemin, $f, ['page' => $i])) . '">' . $i . '</a></li>';
+        $html .= $i === $page ? '<b aria-current="page">' . $i . '</b>' : $lien($i, (string)$i);
     }
     if ($fin < $nbPages) {
-        if ($fin < $nbPages - 1) $html .= '<li class="page-item disabled"><span class="page-link">…</span></li>';
-        $html .= '<li class="page-item"><a class="page-link" href="' . e(lien_liste($chemin, $f, ['page' => $nbPages])) . '">' . $nbPages . '</a></li>';
+        if ($fin < $nbPages - 1) $html .= '<span class="dis">…</span>';
+        $html .= $lien($nbPages, (string)$nbPages);
     }
-    $html .= '<li class="page-item ' . ($page >= $nbPages ? 'disabled' : '') . '"><a class="page-link" href="' . e(lien_liste($chemin, $f, ['page' => $page + 1])) . '">Suivant ›</a></li>';
-    return $html . '</ul></nav>';
+    $html .= $page >= $nbPages ? '<span class="dis">Suivant</span>' : $lien($page + 1, 'Suivant');
+    return $html . '</nav>';
 }
 
 // ---------- E-mails (envoi SIMULÉ : écrits dans storage/logs/mails.log) ----------
