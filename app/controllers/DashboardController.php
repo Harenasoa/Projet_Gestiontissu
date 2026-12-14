@@ -3,44 +3,50 @@
 class DashboardController {
 
     const PERIODES = [
-        '7j'   => '7 derniers jours',
-        '30j'  => '30 derniers jours',
-        'mois' => 'Mois en cours',
-        '90j'  => '90 derniers jours',
-        'perso' => 'Période personnalisée',
+        '7j'   => 'periode_7j',
+        '30j'  => 'periode_30j',
+        'mois' => 'periode_mois',
+        '90j'  => 'periode_90j',
+        'perso' => 'periode_perso',
     ];
 
+    const MAX_JOURS_PERSO = 731;
+
     public static function index() {
-        Garde::exigerConnexion();
+        Garde::exigerRole([ROLE_ADMIN, ROLE_GESTIONNAIRE]);
         $q = Flight::request()->query;
         $periode = isset(self::PERIODES[(string)$q->periode]) ? (string)$q->periode : '30j';
         [$du, $au] = self::bornes($periode, (string)$q->du, (string)$q->au);
 
         $repo = new CommandeRepository(Flight::db());
-        $vendeur = est_admin() ? null : utilisateur_id();
+        $vendeur = est_gestionnaire() ? null : utilisateur_id();
         $aujourdhui = date('Y-m-d');
 
-       
+        $periodes = [];
+        foreach (self::PERIODES as $cle => $cleTrad) {
+            $periodes[$cle] = t($cleTrad);
+        }
+
         $fJour    = ['du' => $aujourdhui, 'au' => $aujourdhui];
         $fCa      = ['statut' => 'ca', 'du' => $du, 'au' => $au];
         $fAttente = ['statut' => 'en_cours'];
 
-        afficher('dashboard/index', 'Tableau de bord', [
-            'periode'   => $periode,
-            'periodes'  => self::PERIODES,
-            'du'        => $du,
-            'au'        => $au,
-            'jour'      => $repo->totaux($fJour, $vendeur),
-            'ca'        => $repo->totaux($fCa, $vendeur),
-            'attente'   => $repo->totaux($fAttente, $vendeur),
-            'fJour'     => $fJour,
-            'fCa'       => $fCa,
-            'fAttente'  => $fAttente,
-            'serie'     => self::serie($du, $au, $vendeur),
-            'stockBas'  => ProduitRepository::stockBas(5),
-            'alertes'   => Alertes::toutes(),       
+        afficher('dashboard/index', t('nav_dashboard'), [
+            'periode'     => $periode,
+            'periodes'    => $periodes,
+            'du'          => $du,
+            'au'          => $au,
+            'jour'        => $repo->totaux($fJour, $vendeur),
+            'ca'          => $repo->totaux($fCa, $vendeur),
+            'attente'     => $repo->totaux($fAttente, $vendeur),
+            'fJour'       => $fJour,
+            'fCa'         => $fCa,
+            'fAttente'    => $fAttente,
+            'serie'       => self::serie($du, $au, $vendeur),
+            'stockBas'    => ProduitRepository::stockBas(5),
+            'alertes'     => Alertes::toutes(),
             'joursRetard' => CommandeRepository::JOURS_RETARD,
-            'genereLe'  => date('d/m/Y H:i'),
+            'genereLe'    => date('d/m/Y H:i'),
         ]);
     }
 
@@ -51,9 +57,22 @@ class DashboardController {
             case 'mois': return [date('Y-m-01'), $aujourdhui];
             case '90j':  return [date('Y-m-d', strtotime('-89 days')), $aujourdhui];
             case 'perso':
-                $ok = function ($d) { return preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) && strtotime($d); };
-                if ($ok($du) && $ok($au) && $du <= $au) return [$du, $au];
-                return [date('Y-m-d', strtotime('-29 days')), $aujourdhui];
+                $ok = function ($d) {
+                    $dt = DateTime::createFromFormat('Y-m-d', $d);
+                    return $dt && $dt->format('Y-m-d') === $d;
+                };
+                if ($du === '' && $au === '') {
+                    return [date('Y-m-d', strtotime('-29 days')), $aujourdhui];
+                }
+                if (!$ok($du) || !$ok($au) || $du > $au) {
+                    flash('danger', t('periode_invalide'));
+                    return [date('Y-m-d', strtotime('-29 days')), $aujourdhui];
+                }
+                if ((strtotime($au) - strtotime($du)) / 86400 > self::MAX_JOURS_PERSO) {
+                    flash('danger', t('periode_trop_longue'));
+                    return [date('Y-m-d', strtotime('-29 days')), $aujourdhui];
+                }
+                return [$du, $au];
             default:     return [date('Y-m-d', strtotime('-29 days')), $aujourdhui];
         }
     }

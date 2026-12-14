@@ -1,8 +1,0 @@
-RewriteEngine On
-RewriteBase /flight-mvc-validation-skeleton/public/
-
-RewriteCond %{REQUEST_FILENAME} -f [OR]
-RewriteCond %{REQUEST_FILENAME} -d
-RewriteRule ^ - [L]
-
-RewriteRule ^ index.php [L]

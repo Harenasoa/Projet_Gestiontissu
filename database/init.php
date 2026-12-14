@@ -20,4 +20,4 @@ foreach (['Utilisateur', 'Client', 'Produit', 'Commande', 'CommandeDetail'] as $
 }
 echo "Base recréée : $chemin\n";
 echo "Comptes de démonstration (mot de passe : tissu2026) :\n";
-echo "  admin@gestiontissus.mg (Administrateur)\n  marie@gestiontissus.mg (Vendeur)\n";
+echo "  admin@gestiontissus.mg (Administrateur)\n  harena@gestiontissus.mg (Gestionnaire)\n  marie@gestiontissus.mg (Utilisateur)\n";

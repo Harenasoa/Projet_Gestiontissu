@@ -18,7 +18,8 @@
                     data-confirm="Changer le rôle de <?= e($u['nom']) ?> ?">
                 <label class="visually-hidden" for="r<?= $u['id_utilisateur'] ?>">Rôle de <?= e($u['nom']) ?></label>
                 <select id="r<?= $u['id_utilisateur'] ?>" name="id_role" class="form-select form-select-sm" style="width: auto">
-                  <option value="2" <?= (int)$u['id_role'] === 2 ? 'selected' : '' ?>>Vendeur</option>
+                  <option value="3" <?= (int)$u['id_role'] === 3 ? 'selected' : '' ?>>Utilisateur</option>
+                  <option value="2" <?= (int)$u['id_role'] === 2 ? 'selected' : '' ?>>Gestionnaire</option>
                   <option value="1" <?= (int)$u['id_role'] === 1 ? 'selected' : '' ?>>Administrateur</option>
                 </select>
                 <button class="btn btn-sm btn-outline-secondary" data-loading="…">Changer</button>

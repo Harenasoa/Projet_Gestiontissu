@@ -46,7 +46,7 @@ class ClientController {
         
         self::afficher('clients/show', 'Client ' . $client['nom'], [
             'client'    => $client,
-            'commandes' => $repo->commandes($id, est_admin() ? null : utilisateur_id()),
+            'commandes' => $repo->commandes($id, est_gestionnaire() ? null : utilisateur_id()),
             'retour'    => url_liste('clients', '/clients'),
         ], ['Clients' => url_liste('clients', '/clients'), trim($client['nom'] . ' ' . $client['prenom']) => null]);
     }
@@ -79,6 +79,7 @@ class ClientController {
 
     public static function store() {
         Garde::exigerConnexion();
+        if (refuser_doublon()) return;
         $res = ClientValidator::valider((array)Flight::request()->data->getData());
 
         if (!$res['ok']) {
@@ -123,7 +124,7 @@ class ClientController {
     // Suppression logique, réservée à l'administrateur.
     // Bloquée si le client a des commandes en cours (brouillon ou validée).
     public static function delete($id) {
-        Garde::exigerRole(1);
+        Garde::exigerRole([ROLE_ADMIN, ROLE_GESTIONNAIRE]);
         $repo = self::repo();
         $client = $repo->trouver($id);
         if (!$client) { self::page404(); return; }

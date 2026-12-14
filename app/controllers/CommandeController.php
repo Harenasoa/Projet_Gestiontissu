@@ -63,7 +63,7 @@ class CommandeController {
         $repo = self::repo();
         $q = Flight::request()->query;
         $f = self::lireFiltres($q);
-        $vendeur = est_admin() ? null : utilisateur_id();
+        $vendeur = est_gestionnaire() ? null : utilisateur_id();
 
         $totaux = $repo->totaux($f, $vendeur);
         $nbPages = max(1, (int)ceil($totaux['nb'] / self::PAR_PAGE));
@@ -217,9 +217,9 @@ class CommandeController {
 
         $nouveau = (string)Flight::request()->data->statut;
 
-        // Annulation : réservée à l'administrateur (gestionnaire), vérifiée ici côté serveur
-        if ($nouveau === 'annulee' && !est_admin()) {
-            Garde::refuser("Seul un administrateur peut annuler une commande.");
+        // Changement de statut : réservé au gestionnaire et à l'administrateur, vérifié côté serveur
+        if (!est_gestionnaire()) {
+            Garde::refuser("Seul un gestionnaire ou un administrateur peut changer le statut d'une commande.");
         }
 
         $erreur = self::service()->changerStatut($commande, $nouveau);
@@ -242,9 +242,9 @@ class CommandeController {
         $commande = self::charger($id);
         if (!$commande) return;
 
-        $autorise = ($commande['statut'] === 'brouillon') || ($commande['statut'] === 'annulee' && est_admin());
+        $autorise = ($commande['statut'] === 'brouillon') || ($commande['statut'] === 'annulee' && est_gestionnaire());
         if (!$autorise) {
-            flash('danger', 'Une commande validée ou livrée ne peut pas être supprimée. Un administrateur peut l\'annuler.');
+            flash('danger', 'Une commande validée ou livrée ne peut pas être supprimée. Un gestionnaire peut l\'annuler.');
             Flight::redirect('/commandes/' . $id);
             return;
         }

@@ -3,10 +3,10 @@
 class CommandeService {
 
     // Changements de statut autorisés : statut actuel => [nouveau statut => qui peut le faire]
-    // 'proprio' = le vendeur qui a créé la commande (ou un administrateur), 'admin' = administrateur seulement
+    // 'gestion' = gestionnaire ou administrateur (l'utilisateur ne change jamais un statut)
     const TRANSITIONS = [
-        'brouillon' => ['validee' => 'proprio', 'annulee' => 'admin'],
-        'validee'   => ['livree'  => 'proprio', 'annulee' => 'admin'],
+        'brouillon' => ['validee' => 'gestion', 'annulee' => 'gestion'],
+        'validee'   => ['livree'  => 'gestion', 'annulee' => 'gestion'],
         'livree'    => [],
         'annulee'   => [],
     ];
@@ -29,9 +29,9 @@ class CommandeService {
 
     // ---------- Droits ----------
 
-    // Voir : l'administrateur voit tout, le vendeur seulement ses commandes
+    // Voir : gestionnaire et administrateur voient tout, l'utilisateur seulement ses commandes
     public static function peutVoir($commande) {
-        return est_admin() || (int)$commande['id_user'] === utilisateur_id();
+        return est_gestionnaire() || (int)$commande['id_user'] === utilisateur_id();
     }
 
     // Modifier les lignes : propriétaire ou admin, et seulement tant que c'est un brouillon
@@ -43,8 +43,7 @@ class CommandeService {
     public static function actionsPossibles($commande) {
         $actions = [];
         foreach (self::TRANSITIONS[$commande['statut']] ?? [] as $statut => $qui) {
-            if ($qui === 'admin' && !est_admin()) continue;
-            if ($qui === 'proprio' && !self::peutVoir($commande)) continue;
+            if ($qui === 'gestion' && !est_gestionnaire()) continue;
             $actions[$statut] = self::LIBELLES_ACTION[$statut];
         }
         return $actions;

@@ -10,7 +10,7 @@ $nomClient = function ($k) {
   <a href="<?= url('/commandes/nouvelle') ?>" class="btn btn-primary">+ Nouvelle commande</a>
 </div>
 
-<?php if (!est_admin()): ?>
+<?php if (!est_gestionnaire()): ?>
   <p class="muted small mb-2">Vous voyez uniquement les commandes que vous avez créées.</p>
 <?php endif; ?>
 
@@ -70,7 +70,7 @@ $nomClient = function ($k) {
         <?= th_tri('/commandes', $f, 'numero', 'N°') ?>
         <?= th_tri('/commandes', $f, 'date', 'Date') ?>
         <?= th_tri('/commandes', $f, 'client', 'Client') ?>
-        <?php if (est_admin()): ?><th>Vendeur</th><?php endif; ?>
+        <?php if (est_gestionnaire()): ?><th>Vendeur</th><?php endif; ?>
         <th class="num">Lignes</th>
         <?= th_tri('/commandes', $f, 'statut', 'Statut') ?>
         <?= th_tri('/commandes', $f, 'montant', 'Montant', 'num') ?>
@@ -82,7 +82,7 @@ $nomClient = function ($k) {
         <td><a href="<?= url('/commandes/' . $k['id_commande']) ?>"><strong><?= e($k['numero_commande']) ?></strong></a></td>
         <td><?= format_date($k['date_commande']) ?></td>
         <td><?= $nomClient($k) ?></td>
-        <?php if (est_admin()): ?><td><?= e(trim($k['vendeur_prenom'] . ' ' . $k['vendeur_nom'])) ?></td><?php endif; ?>
+        <?php if (est_gestionnaire()): ?><td><?= e(trim($k['vendeur_prenom'] . ' ' . $k['vendeur_nom'])) ?></td><?php endif; ?>
         <td class="num"><?= (int)$k['nb_lignes'] ?></td>
         <td><?= badge_statut($k['statut']) ?></td>
         <td class="num"><?= format_ar($k['montant_total']) ?></td>
@@ -91,7 +91,7 @@ $nomClient = function ($k) {
     </tbody>
     <tfoot>
       <tr>
-        <td colspan="<?= est_admin() ? 6 : 5 ?>">Total des <?= (int)$totaux['nb'] ?> commandes filtrées (toutes pages)</td>
+        <td colspan="<?= est_gestionnaire() ? 6 : 5 ?>">Total des <?= (int)$totaux['nb'] ?> commandes filtrées (toutes pages)</td>
         <td class="num"><?= format_ar($totaux['montant']) ?></td>
       </tr>
     </tfoot>

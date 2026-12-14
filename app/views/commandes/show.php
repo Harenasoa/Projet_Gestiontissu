@@ -2,7 +2,7 @@
 $k = $commande;
 $id = (int)$k['id_commande'];
 $clientNom = trim($k['client_nom'] . ' ' . $k['client_prenom']);
-$peutSupprimer = $k['statut'] === 'brouillon' || ($k['statut'] === 'annulee' && est_admin());
+$peutSupprimer = $k['statut'] === 'brouillon' || ($k['statut'] === 'annulee' && est_gestionnaire());
 $confirmations = [
     'validee' => 'Valider la commande ? Le stock des tissus sera diminué et les lignes ne seront plus modifiables.',
     'livree'  => 'Confirmer que la commande a été livrée au client ?',
@@ -30,7 +30,7 @@ $confirmations = [
         </thead>
         <tbody>
           <?php if (!$lignes): ?>
-            <tr><td colspan="5"><?= etat_vide('Aucune ligne', 'Ajoutez au moins un tissu avant de valider la commande.') ?></td></tr>
+            <tr><td colspan="<?= $modifiable ? 5 : 4 ?>"><?= etat_vide('Aucune ligne', 'Ajoutez au moins un tissu avant de valider la commande.') ?></td></tr>
           <?php endif; ?>
           <?php foreach ($lignes as $l): ?>
             <tr>
@@ -125,8 +125,9 @@ $confirmations = [
 
     <?php if ($k['statut'] === 'brouillon'): ?>
       <p class="alert-box info mt-3 mb-0"><span aria-hidden="true">ℹ</span> Brouillon : les lignes sont modifiables. Le stock sera retiré à la validation.</p>
-    <?php elseif ($k['statut'] === 'validee' && !est_admin()): ?>
-      <p class="muted small mt-3 mb-0">Pour annuler une commande validée, adressez-vous à un administrateur.</p>
+    <?php endif; ?>
+    <?php if (!est_gestionnaire() && in_array($k['statut'], ['brouillon', 'validee'], true)): ?>
+      <p class="muted small mt-3 mb-0">Pour valider, livrer ou annuler cette commande, adressez-vous à un gestionnaire.</p>
     <?php endif; ?>
 
     <div class="form-actions mt-3">

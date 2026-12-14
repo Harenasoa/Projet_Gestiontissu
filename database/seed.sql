@@ -1,8 +1,8 @@
 -- =====================================================================
 -- Tisstrack : données de test
 -- Mot de passe de TOUS les comptes de démonstration : tissu2026
---   admin@gestiontissus.mg   -> Administrateur (comptes, rôles, corbeille + tout le reste)
---   harena@gestiontissus.mg  -> Gestionnaire (tissus, statuts, tableau de bord)
+--   admin@gestiontissus.mg   -> Administrateur (comptes, rôles, journal, suppression définitive + tout le reste)
+--   harena@gestiontissus.mg  -> Gestionnaire (tissus, statuts, tableau de bord, corbeille)
 --   marie@gestiontissus.mg   -> Utilisateur (clients, ses commandes)
 --   lova@gestiontissus.mg    -> Utilisateur
 -- Les dates des commandes sont relatives au jour où la base est créée,
@@ -17,12 +17,12 @@ INSERT INTO Role (id, libelle) VALUES
 (2, 'Gestionnaire'),
 (3, 'Utilisateur');
 
--- 2. UTILISATEURS (mots de passe hachés avec password_hash)
-INSERT INTO Utilisateur (id_utilisateur, nom, prenom, email, mot_de_passe, id_role) VALUES
-(1, 'Rakoto', 'Jean', 'admin@gestiontissus.mg', '$2y$10$05qkhWxuiIjioGBzz78hnuQ3akSajv15LfiKn/Te3c/c17HCnFHrS', 1),
-(2, 'Rabe', 'Marie', 'marie@gestiontissus.mg', '$2y$10$05qkhWxuiIjioGBzz78hnuQ3akSajv15LfiKn/Te3c/c17HCnFHrS', 3),
-(3, 'Valisoa', 'Harena', 'harena@gestiontissus.mg', '$2y$10$05qkhWxuiIjioGBzz78hnuQ3akSajv15LfiKn/Te3c/c17HCnFHrS', 2),
-(4, 'Rasoa', 'Lova', 'lova@gestiontissus.mg', '$2y$10$05qkhWxuiIjioGBzz78hnuQ3akSajv15LfiKn/Te3c/c17HCnFHrS', 3);
+-- 2. UTILISATEURS (mots de passe hachés avec password_hash, e-mails démo pré-vérifiés)
+INSERT INTO Utilisateur (id_utilisateur, nom, prenom, email, mot_de_passe, id_role, email_verified_at) VALUES
+(1, 'Rakoto', 'Jean', 'admin@gestiontissus.mg', '$2y$10$05qkhWxuiIjioGBzz78hnuQ3akSajv15LfiKn/Te3c/c17HCnFHrS', 1, datetime('now', 'localtime')),
+(2, 'Rabe', 'Marie', 'marie@gestiontissus.mg', '$2y$10$05qkhWxuiIjioGBzz78hnuQ3akSajv15LfiKn/Te3c/c17HCnFHrS', 3, datetime('now', 'localtime')),
+(3, 'Valisoa', 'Harena', 'harena@gestiontissus.mg', '$2y$10$05qkhWxuiIjioGBzz78hnuQ3akSajv15LfiKn/Te3c/c17HCnFHrS', 2, datetime('now', 'localtime')),
+(4, 'Rasoa', 'Lova', 'lova@gestiontissus.mg', '$2y$10$05qkhWxuiIjioGBzz78hnuQ3akSajv15LfiKn/Te3c/c17HCnFHrS', 3, datetime('now', 'localtime'));
 
 -- 3. CLIENTS
 INSERT INTO Client (id_client, nom, prenom, telephone, email, adresse, date_creation) VALUES

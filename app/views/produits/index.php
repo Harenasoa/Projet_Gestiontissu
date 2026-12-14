@@ -1,5 +1,5 @@
 <?php
-$admin = est_admin();
+$admin = est_gestionnaire();   // peut créer / modifier les tissus
 $fUrl = ['q' => $f['q'], 'cat' => $f['cat'], 'stock_bas' => $f['stock_bas'], 'ordre' => $f['ordre'] === 'recent' ? '' : $f['ordre']];
 $filtre = $f['q'] !== '' || $f['cat'] > 0 || $f['stock_bas'];
 ?>

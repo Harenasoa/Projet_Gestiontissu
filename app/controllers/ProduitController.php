@@ -58,7 +58,7 @@ class ProduitController {
         }
         afficher('produits/show', $p['nom'], [
             'produit' => $p,
-            'ventes'  => est_admin() ? ProduitRepository::ventes($id) : [],
+            'ventes'  => est_gestionnaire() ? ProduitRepository::ventes($id) : [],
             'retour'  => url_liste('produits', '/produits'),
         ], ['Tissus' => url_liste('produits', '/produits'), $p['nom'] => null]);
     }
@@ -82,7 +82,7 @@ class ProduitController {
     }
 
     public static function create() {
-        Garde::exigerRole(1);
+        Garde::exigerRole([ROLE_ADMIN, ROLE_GESTIONNAIRE]);
 
         self::formulaire(
             'Nouveau tissu',
@@ -97,7 +97,7 @@ class ProduitController {
     }
 
     public static function store() {
-        Garde::exigerRole(1);
+        Garde::exigerRole([ROLE_ADMIN, ROLE_GESTIONNAIRE]);
         if (refuser_doublon()) return;
 
         [$v, $e] = ProduitValidator::valider();
@@ -115,7 +115,7 @@ class ProduitController {
     }
 
     public static function edit($id) {
-        Garde::exigerRole(1);
+        Garde::exigerRole([ROLE_ADMIN, ROLE_GESTIONNAIRE]);
 
         $p = ProduitRepository::trouver($id);
         if (!$p) {
@@ -127,7 +127,7 @@ class ProduitController {
     }
 
     public static function update($id) {
-        Garde::exigerRole(1);
+        Garde::exigerRole([ROLE_ADMIN, ROLE_GESTIONNAIRE]);
 
         if (!ProduitRepository::trouver($id)) {
             self::page404();
@@ -149,7 +149,7 @@ class ProduitController {
 
     // Suppression logique. Bloquée si le tissu est dans une commande en cours.
     public static function delete($id) {
-        Garde::exigerRole(1);
+        Garde::exigerRole([ROLE_ADMIN, ROLE_GESTIONNAIRE]);
 
         $p = ProduitRepository::trouver($id);
         if (!$p) {

@@ -20,6 +20,7 @@ Flight::map('error', function (Throwable $ex) {
     while (ob_get_level() > 0) {
         ob_end_clean();
     }
+    Flight::set('erreur_fatale', true);
     try {
         Flight::render('500', [], 'contenu');
         $html = Flight::view()->fetch('layout', ['titre' => 'Erreur', 'ariane' => []]);
@@ -31,12 +32,16 @@ Flight::map('error', function (Throwable $ex) {
 
 // ---------- Adresse e-mail non vérifiée : lecture seule ----------
 // Tant que l'adresse n'est pas vérifiée, toute action d'écriture (POST) et tout formulaire de
-// création sont refusés, sauf le profil et le renvoi du lien. Consulter les listes reste possible.
+// création/modification sont refusés, sauf le profil et le renvoi du lien. Consulter les listes reste possible.
 Flight::before('start', function () {
     if (!Garde::estConnecte()) return;
     $req = Flight::request();
-    $chemin = parse_url($req->url, PHP_URL_PATH);
-    $ecriture = $req->method === 'POST' || preg_match('#/(nouveau|nouvelle)$#', $chemin);
+    $chemin = (string) parse_url($req->url, PHP_URL_PATH);
+    $base = rtrim(str_replace('\\', '/', (string) Flight::get('flight.base_url')), '/');
+    if ($base !== '' && strpos($chemin, $base) === 0) {
+        $chemin = substr($chemin, strlen($base)) ?: '/';
+    }
+    $ecriture = $req->method === 'POST' || preg_match('#/(nouveau|nouvelle|modifier)$#', $chemin);
     $autorise = strpos($chemin, '/profil') === 0 || strpos($chemin, '/verification') === 0;
     if ($ecriture && !$autorise && !email_verifie()) {
         flash('danger', 'Vérifiez votre adresse e-mail pour utiliser cette fonction (lien envoyé à l\'inscription).');
@@ -46,8 +51,13 @@ Flight::before('start', function () {
 });
 
 // ---------- Accueil ----------
+// Visiteur (non connecté) : page d'accueil publique. Connecté : page d'accueil selon le rôle.
 Flight::route('GET /', function () {
-    Flight::redirect(Garde::estConnecte() ? '/dashboard' : '/connexion');
+    if (Garde::estConnecte()) {
+        Flight::redirect(page_accueil());
+        return;
+    }
+    Flight::render('accueil');
 });
 
 // ---------- Authentification ----------

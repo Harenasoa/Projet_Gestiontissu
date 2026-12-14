@@ -2,8 +2,9 @@
 $boutons = function ($type, $id, $libelle) {
     return '<form method="post" action="' . url("/corbeille/$type/$id/restaurer") . '">'
          . '<button class="btn btn-sm btn-outline-secondary" data-loading="…">Restaurer</button></form> '
-         . '<form method="post" action="' . url("/corbeille/$type/$id/definitif") . '" data-confirm="Effacer DÉFINITIVEMENT ' . e($libelle) . ' ? Cette action est irréversible.">'
-         . '<button class="btn btn-sm btn-danger" data-loading="…">Supprimer définitivement</button></form>';
+         . (!est_admin() ? '' :          // suppression définitive : administrateur seulement
+           '<form method="post" action="' . url("/corbeille/$type/$id/definitif") . '" data-confirm="Effacer DÉFINITIVEMENT ' . e($libelle) . ' ? Cette action est irréversible.">'
+         . '<button class="btn btn-sm btn-danger" data-loading="…">Supprimer définitivement</button></form>');
 };
 ?>
 <div class="top"><h2>Corbeille</h2></div>

@@ -8,11 +8,16 @@ class Alertes {
 
     
     public static function retards() {
-        $vendeur = est_admin() ? null : utilisateur_id();
+        $vendeur = est_gestionnaire() ? null : utilisateur_id();
         return (int)(new CommandeRepository(Flight::db()))->totaux(['retard' => 1], $vendeur)['nb'];
     }
 
     public static function toutes() {
-        return ['stock' => self::stockBas(), 'retard' => self::retards()];
+        static $cache = [];
+        $cle = (est_gestionnaire() ? '1' : '0') . ':' . utilisateur_id();
+        if (!isset($cache[$cle])) {
+            $cache[$cle] = ['stock' => self::stockBas(), 'retard' => self::retards()];
+        }
+        return $cache[$cle];
     }
 }

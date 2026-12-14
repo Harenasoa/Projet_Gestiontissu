@@ -9,7 +9,7 @@ class AuthController {
 
     public static function afficherInscription() {
         if (Garde::estConnecte()) {
-            Flight::redirect('/dashboard');
+            Flight::redirect(page_accueil());
             return;
         }
 
@@ -21,7 +21,7 @@ class AuthController {
 
     public static function traiterInscription() {
         if (Garde::estConnecte()) {
-            Flight::redirect('/dashboard');
+            Flight::redirect(page_accueil());
             return;
         }
 
@@ -47,7 +47,7 @@ class AuthController {
 
     public static function afficherConnexion() {
         if (Garde::estConnecte()) {
-            Flight::redirect('/dashboard');
+            Flight::redirect(page_accueil());
             return;
         }
 
@@ -56,7 +56,7 @@ class AuthController {
 
     public static function traiterConnexion() {
         if (Garde::estConnecte()) {
-            Flight::redirect('/dashboard');
+            Flight::redirect(page_accueil());
             return;
         }
 
@@ -80,7 +80,7 @@ class AuthController {
             $_SESSION['derniere_activite'] = time();
             Preferences::charger(); 
             flash('success', 'Bienvenue ' . $_SESSION['user']['nom'] . ' !');
-            Flight::redirect('/dashboard');
+            Flight::redirect(page_accueil());
             return;
         }
 

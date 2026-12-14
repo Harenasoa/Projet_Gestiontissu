@@ -14,7 +14,7 @@ class UserRepository {
 
     // Le rôle est forcé à 2 (Vendeur) : il ne vient jamais du formulaire
     public function creer($nom, $email, $hash, $prenom = null) {
-        $requete = $this->pdo->prepare("INSERT INTO Utilisateur (nom, prenom, email, mot_de_passe, id_role) VALUES (?, ?, ?, ?, 2)");
+        $requete = $this->pdo->prepare("INSERT INTO Utilisateur (nom, prenom, email, mot_de_passe, id_role) VALUES (?, ?, ?, ?, 3)");
         $requete->execute([$nom, $prenom, $email, $hash]);
         return (int) $this->pdo->lastInsertId();
     }

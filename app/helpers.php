@@ -23,15 +23,40 @@ function utilisateur_id() {
     return (int)($_SESSION['user']['id'] ?? 0);
 }
 
+// Rôles : 1 = Administrateur, 2 = Gestionnaire, 3 = Utilisateur
+const ROLE_ADMIN = 1;
+const ROLE_GESTIONNAIRE = 2;
+const ROLE_UTILISATEUR = 3;
+
+function role_courant() {
+    return (int)($_SESSION['user']['id_role'] ?? 0);
+}
+
+// Administrateur seulement : comptes, rôles, journal, suppression définitive
 function est_admin() {
-    return (int)($_SESSION['user']['id_role'] ?? 0) === 1;
+    return role_courant() === ROLE_ADMIN;
+}
+
+// Gestionnaire ou administrateur : tissus, statuts, tableau de bord, toute la boutique
+function est_gestionnaire() {
+    return in_array(role_courant(), [ROLE_ADMIN, ROLE_GESTIONNAIRE], true);
+}
+
+// Page d'accueil selon le rôle (l'utilisateur n'a pas de tableau de bord)
+function page_accueil() {
+    return est_gestionnaire() ? '/dashboard' : '/commandes';
+}
+
+function libelle_role($role = null) {
+    $role = $role === null ? role_courant() : (int)$role;
+    return [ROLE_ADMIN => t('role_admin'), ROLE_GESTIONNAIRE => t('role_gestionnaire'), ROLE_UTILISATEUR => t('role_utilisateur')][$role] ?? '?';
 }
 
 // ---------- Langue et traductions ----------
 
 
 function langue() {
-    if (!isset($_SESSION['prefs']) && utilisateur_id()) {
+    if (!isset($_SESSION['prefs']) && utilisateur_id() && !Flight::get('erreur_fatale')) {
         Preferences::charger();
     }
     $l = $_SESSION['prefs']['langue'] ?? 'fr';
