@@ -18,5 +18,6 @@
   </form>
 
   <p class="text-center mt-3 mb-1"><a href="<?= url('/mot-de-passe-oublie') ?>">Mot de passe oublié ?</a></p>
-  <p class="text-center mb-0"><a href="<?= url('/inscription') ?>">Pas de compte ? S'inscrire</a></p>
+  <p class="text-center mb-1"><a href="<?= url('/inscription') ?>">Pas de compte ? S'inscrire</a></p>
+  <p class="text-center mb-0"><a href="<?= url('/') ?>">← Retour à l'accueil</a></p>
 </div>

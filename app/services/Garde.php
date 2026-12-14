@@ -18,13 +18,13 @@ class Garde {
         return true;
     }
 
-    // Bloque si personne n'est connecté
+    // Bloque si personne n'est connecté : le visiteur est renvoyé vers la page d'accueil publique
     public static function exigerConnexion() {
         if (!self::estConnecte()) {
             if (ob_get_level() > 0) {
                 ob_end_clean();
             }
-            Flight::redirect('/connexion');
+            Flight::redirect('/');
             exit;
         }
     }

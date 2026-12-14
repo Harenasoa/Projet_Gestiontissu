@@ -112,6 +112,6 @@ class AuthController {
             session_destroy();
         }
 
-        Flight::redirect('/connexion');
+        Flight::redirect('/');   // retour à la page d'accueil publique
     }
 }

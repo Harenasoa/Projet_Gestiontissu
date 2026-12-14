@@ -23,7 +23,6 @@ $verifie = (!$connecte || $erreurFatale) ? true : email_verifie();
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= e($titre) ?> – Tisstrack</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Public+Sans:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="<?= url('/public/css/bootstrap.min.css') ?>">
   <link rel="stylesheet" href="<?= url('/public/css/app.css') ?>">
 </head>
@@ -84,7 +83,7 @@ $verifie = (!$connecte || $erreurFatale) ? true : email_verifie();
 </div>
 <?php else: ?>
 <main id="contenu" class="guest">
-  <div class="guest-brand"><span class="logo" aria-hidden="true"></span>Tisstrack</div>
+  <a class="guest-brand" href="<?= url('/') ?>" title="Retour à l'accueil"><span class="logo" aria-hidden="true"></span>Tisstrack</a>
   <?= $contenu ?>
 </main>
 <?php endif; ?>

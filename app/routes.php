@@ -1,24 +1,26 @@
 <?php
-
+// Une route = un écran = une adresse partageable.
+// Les droits sont TOUJOURS vérifiés dans les contrôleurs (Garde), pas seulement dans les vues.
 
 // ---------- Erreurs : jamais de trace technique affichée ----------
 Flight::map('notFound', function () {
     page_erreur(404);
 });
 
-
+// Mauvaise méthode (ex. GET sur une adresse qui n'accepte que POST) : page 404 propre
 Flight::map('methodNotFound', function () {
     page_erreur(404);
 });
 
 Flight::map('error', function (Throwable $ex) {
-    
+    // Le détail technique part dans un fichier de log, l'utilisateur voit un message simple
     $ligne = date('Y-m-d H:i:s') . ' ' . get_class($ex) . ': ' . $ex->getMessage()
            . ' (' . $ex->getFile() . ':' . $ex->getLine() . ")\n";
     @file_put_contents(__DIR__ . '/../storage/logs/erreurs.log', $ligne, FILE_APPEND);
     while (ob_get_level() > 0) {
         ob_end_clean();
     }
+    Flight::set('erreur_fatale', true);
     try {
         Flight::render('500', [], 'contenu');
         $html = Flight::view()->fetch('layout', ['titre' => 'Erreur', 'ariane' => []]);
@@ -28,12 +30,18 @@ Flight::map('error', function (Throwable $ex) {
     Flight::response()->clearBody()->status(500)->write($html)->send();
 });
 
-
+// ---------- Adresse e-mail non vérifiée : lecture seule ----------
+// Tant que l'adresse n'est pas vérifiée, toute action d'écriture (POST) et tout formulaire de
+// création/modification sont refusés, sauf le profil et le renvoi du lien. Consulter les listes reste possible.
 Flight::before('start', function () {
     if (!Garde::estConnecte()) return;
     $req = Flight::request();
-    $chemin = parse_url($req->url, PHP_URL_PATH);
-    $ecriture = $req->method === 'POST' || preg_match('#/(nouveau|nouvelle)$#', $chemin);
+    $chemin = (string) parse_url($req->url, PHP_URL_PATH);
+    $base = rtrim(str_replace('\\', '/', (string) Flight::get('flight.base_url')), '/');
+    if ($base !== '' && strpos($chemin, $base) === 0) {
+        $chemin = substr($chemin, strlen($base)) ?: '/';
+    }
+    $ecriture = $req->method === 'POST' || preg_match('#/(nouveau|nouvelle|modifier)$#', $chemin);
     $autorise = strpos($chemin, '/profil') === 0 || strpos($chemin, '/verification') === 0;
     if ($ecriture && !$autorise && !email_verifie()) {
         flash('danger', 'Vérifiez votre adresse e-mail pour utiliser cette fonction (lien envoyé à l\'inscription).');
@@ -43,8 +51,13 @@ Flight::before('start', function () {
 });
 
 // ---------- Accueil ----------
+// Visiteur (non connecté) : page d'accueil publique. Connecté : page d'accueil selon le rôle.
 Flight::route('GET /', function () {
-    Flight::redirect(Garde::estConnecte() ? '/dashboard' : '/connexion');
+    if (Garde::estConnecte()) {
+        Flight::redirect(page_accueil());
+        return;
+    }
+    Flight::render('accueil');
 });
 
 // ---------- Authentification ----------

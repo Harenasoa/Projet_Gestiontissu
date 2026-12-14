@@ -37,5 +37,6 @@
     <button type="submit" class="btn btn-primary w-100" data-loading="Création du compte…">Créer le compte</button>
   </form>
 
-  <p class="text-center mt-3 mb-0"><a href="<?= url('/connexion') ?>">Déjà un compte ? Se connecter</a></p>
+  <p class="text-center mt-3 mb-1"><a href="<?= url('/connexion') ?>">Déjà un compte ? Se connecter</a></p>
+  <p class="text-center mb-0"><a href="<?= url('/') ?>">← Retour à l'accueil</a></p>
 </div>
