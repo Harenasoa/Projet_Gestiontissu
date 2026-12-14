@@ -142,7 +142,7 @@ $confirmations = [
 
   <div class="panel panel-pad mt-3">
     <h3 class="h5">Historique des statuts</h3>
-    <ol class="list-unstyled mb-0 small">
+    <ol class="historique mb-0 small">
       <?php foreach ($historique as $h): ?>
         <li class="mb-2">
           <strong><?= format_date($h['date_changement']) ?></strong> :

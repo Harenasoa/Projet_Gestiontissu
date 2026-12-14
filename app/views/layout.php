@@ -25,6 +25,7 @@ $verifie = (!$connecte || $erreurFatale) ? true : email_verifie();
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="<?= url('/public/css/bootstrap.min.css') ?>">
   <link rel="stylesheet" href="<?= url('/public/css/app.css') ?>">
+  <link rel="stylesheet" href="<?= url('/public/css/maquette.css') ?>">
 </head>
 <body data-msg-hors-ligne="<?= e(t('reseau_hors_ligne')) ?>" data-msg-retour="<?= e(t('reseau_retour')) ?>"
       data-msg-echec="<?= e(t('reseau_echec')) ?>" data-msg-reessayer="<?= e(t('reseau_reessayer')) ?>"

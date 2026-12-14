@@ -80,7 +80,7 @@ $graduations = $maxRaw > 0 ? [0, 0.5, 1] : [0, 1];
         $hBarre = $p['ca'] > 0 ? max(2, ($H - $b - $echelle($p['ca']))) : 2;
         $y = ($H - $b) - $hBarre;
         $barX = $x + ($larg - $barW) / 2;
-        $couleur = $estAuj ? '#e0a526' : '#34437a';
+        $couleur = $estAuj ? '#C99A45' : '#7A1424';   // bordeaux de la maquette, aujourd'hui en ocre
         $opacite = $p['ca'] > 0 ? '1' : ($estAuj ? '0.9' : '0.25'); ?>
         <g>
           <title><?= e($p['libelle']) ?> : <?= e(format_ar($p['ca'])) ?></title>
